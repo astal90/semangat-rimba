@@ -45,7 +45,10 @@
 #log{margin-bottom:6px;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000;max-height:5.5em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:#170c1a66;border-radius:10px;padding:4px 8px}#log:empty{display:none}#onl.buka #log{max-height:160px;overflow:auto;justify-content:flex-start;pointer-events:auto}
 #log p{margin:0;transition:opacity .6s}#log p.lama{opacity:0}#onl.buka #log p.lama{opacity:.85}#log b{color:var(--gold)}#log .sis{color:#9fe8ff}
 #sembang{display:none;margin-bottom:6px;pointer-events:auto}#onl.buka #sembang{display:flex;gap:6px}#onl.buka #log{background:#170c1acc;border-radius:10px;padding:6px 8px}
-#sembang input{padding:6px 10px;font-size:15px}
+#sembang input{padding:6px 10px;font-size:15px}#sembang button{white-space:nowrap;padding:4px 10px;min-height:36px}#sembang .siar{background:#e0803a;color:#2d0b10}
+#log .siar{color:#ffcf6a;font-weight:700}
+#siaran{position:fixed;left:50%;transform:translateX(-50%);top:44px;width:min(620px,70vw);height:30px;overflow:hidden;z-index:7;pointer-events:none;background:linear-gradient(90deg,#0000,#2d1a33dd 12%,#2d1a33dd 88%,#0000)}#siaran span{position:absolute;left:0;top:0;white-space:nowrap;line-height:30px;font-weight:700;font-size:16px;color:#ffd45e;text-shadow:0 1px 3px #000}
+@media(max-height:520px){#siaran{top:34px;height:24px;width:min(460px,52vw)}#siaran span{line-height:24px;font-size:13px}}
 @media(max-height:520px){#akaun{padding:6px}#akaun .kad{padding:10px 16px 8px;width:min(460px,100%)}#akaun h1{font-size:24px;margin-bottom:6px}#akaun h2{font-size:18px;margin:0 0 6px}#akaun .tabs button{min-height:36px;padding:4px 8px}#akaun label{margin:4px 0 2px;font-size:13px}#akaun input{padding:5px 10px;font-size:15px}#akaun .utama{margin-top:8px;min-height:40px;padding:4px 10px}#akaun .ralat{margin-top:4px;font-size:13px;min-height:0}#akaun .watak{padding:6px 10px;margin:5px 0}#akaun .watak b{font-size:16px}#namaWatak{margin-bottom:6px}#namaWatak input{padding:5px 10px;font-size:15px}}
 @media(max-height:520px){#onl{bottom:60px;left:6px;width:min(300px,40vw)}#onl .atas button{min-height:30px;font-size:12px;padding:2px 8px}#log{max-height:4.2em;font-size:12px}#onl.buka #log{max-height:110px}}
 @media(max-width:760px) and (min-height:521px){#onl{bottom:190px;width:min(280px,calc(100vw - 20px))}#log{max-height:110px;font-size:13px}}
@@ -213,7 +216,7 @@
     if (namaBox) namaBox.hidden = true;
     _begin(w.data);
     simpanAwan(true);
-    panelOnline();
+    panelOnline(); sertaiDunia();
     toast('Selamat datang, ' + w.nama + '!');
   }
 
@@ -489,6 +492,8 @@
     const sem = mk('form', '', onl); sem.id = 'sembang';
     inp = mk('input', '', sem); inp.maxLength = 120; inp.placeholder = 'Tulis mesej, tekan Enter';
     mk('button', '', sem, 'Hantar').type = 'submit';
+    const siarB = mk('button', 'siar', sem, 'Siar ' + SIAR_HARGA); siarB.type = 'button'; siarB.title = 'Siarkan kepada semua pemain dalam dunia (' + SIAR_HARGA + ' emas)';
+    siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Tulis mesej dahulu'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
     const sb1 = mk('button', '', atas, 'Sembang'); sb1.onclick = () => bukaSembang(!onl.classList.contains('buka'));
     pvpB = mk('button', '', atas, 'PvP: tutup'); pvpB.title = 'Bila hidup, anda boleh bertarung dengan pemain lain yang juga hidupkan PvP (di luar kampung).';
@@ -506,6 +511,34 @@
     }, true);
     bilangan();
   }
+  // ---------- Siaran dunia (semua pemain) ----------
+  const SIAR_HARGA = 50; let siarAkhir = 0, banner = null; const siarQ = [];
+  function sertaiDunia() {
+    if (ONL.dunia) return;
+    const ch = ONL.dunia = sb.channel('rimba:dunia', { config: { broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'siar' }, ({ payload: p }) => tunjukSiar(String(p.n).slice(0, 14), String(p.t).slice(0, 100)));
+    ch.subscribe();
+  }
+  function siar(t) {
+    if (!ONL.dunia) return false;
+    if (now() - siarAkhir < 15) { toast('Tunggu sebentar sebelum siar lagi'); return false; }
+    if (P.gold < SIAR_HARGA) { toast('Siaran perlukan ' + SIAR_HARGA + ' emas'); return false; }
+    P.gold -= SIAR_HARGA; siarAkhir = now(); save();
+    ONL.dunia.send({ type: 'broadcast', event: 'siar', payload: { n: ONL.w.nama, t } });
+    tunjukSiar(ONL.w.nama, t); return true;
+  }
+  function tunjukSiar(n, t) {
+    logMsg(null, '[Siaran] ' + n + ': ' + t, 'siar');
+    siarQ.push(n + ': ' + t); if (!banner) mainBanner();
+  }
+  function mainBanner() {
+    const t = siarQ.shift(); if (!t) { banner = null; return; }
+    banner = mk('div', '', document.body); banner.id = 'siaran';
+    const sp = mk('span', '', banner, '📢 ' + t);
+    const w = banner.clientWidth, d = sp.offsetWidth, dur = Math.max(8, (w + d) / 90);
+    sp.animate([{ transform: 'translateX(' + w + 'px)' }, { transform: 'translateX(' + (-d) + 'px)' }], { duration: dur * 1000, easing: 'linear' }).onfinish = () => { banner.remove(); mainBanner(); };
+  }
+
   function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); logEl.scrollTop = logEl.scrollHeight; } else inp.blur(); }
   function bilangan() { if (bilEl) bilEl.textContent = (ONL.rem.size + 1) + ' pemain di sini'; }
   function logMsg(n, t, cls) {
