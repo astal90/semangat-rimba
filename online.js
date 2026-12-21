@@ -360,7 +360,6 @@
   }
   window.dropOk = d => {
     if (!d.own || !ONL.w || d.own === ONL.w.id || d.t >= MILIK) return true;
-    toast('Barang milik ' + d.ownN + '. Boleh dikutip dalam ' + masa(MILIK - d.t));
     return false;
   };
   window.dropAmbil = d => { if (d.id && ONL.w) send('ambil', { id: d.id, n: ONL.w.nama }); };
