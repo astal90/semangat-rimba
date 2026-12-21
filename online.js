@@ -454,12 +454,6 @@
   label = function () {
     _label();
     if (!ONL.w) return;
-    for (const d of drops) {
-      if (d.off || !d.own || dist(d, P) > 9) continue;
-      const a = pr(d.x, floorY(d.x, d.y) + .55, d.y); if (!a[2]) continue;
-      if (d.own !== ONL.w.id && d.t < MILIK) tag(a[0], a[1], 'Milik ' + d.ownN + ' · ' + masa(MILIK - d.t), '#c9b8d0', 11);
-      else if (d.t >= MILIK) tag(a[0], a[1], 'Hilang dalam ' + masa(180 - d.t), '#ffb0a0', 11);
-    }
     for (const q of ONL.rem.values()) {
       if (!q.r || !q.r.o.visible) continue;
       const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : 2.05), q.y);
