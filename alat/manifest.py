@@ -1,7 +1,7 @@
 # Jana version.json untuk folder game: python3 alat/manifest.py <folder>
 import hashlib, json, os, sys, time
 root = sys.argv[1]; files = []
-SKIP_DIRS = {'.git', 'alat', '.github'}
+SKIP_DIRS = {'.git', 'alat', '.github', 'app'}
 SKIP_FILES = {'version.json', 'README.md', '.nojekyll'}
 for d, dirs, fs in os.walk(root):
     dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not x.startswith('.')]
