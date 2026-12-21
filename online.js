@@ -1,4 +1,4 @@
-// Semangat Rimba: akaun, watak di awan, multiplayer dan PvP (Supabase).
+// Sovereign: Pusaka: akaun, watak di awan, multiplayer dan PvP (Supabase).
 // Fail ini dimuat selepas skrip utama game dan membalut beberapa fungsinya.
 (function () {
   'use strict';
@@ -17,9 +17,9 @@
   // ---------- Gaya ----------
   const css = document.createElement('style');
   css.textContent = `
-#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d2b2ecc,#1f1026ee)}
+#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d0a1a00 40%,#1f1026cc),url(latar.jpg) center top/cover #2a1a10}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
 #akaun[hidden],#namaWatak[hidden]{display:none}
-#akaun .kad{margin:auto;width:min(420px,100%);background:var(--panel);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0009;text-align:center}
+#akaun .kad{margin:auto;width:min(420px,100%);background:#2d1a33e8;border-radius:18px;padding:20px;box-shadow:0 18px 50px #0009;text-align:center}
 #akaun h1{font:400 clamp(30px,7vw,48px)/1 Chango,"Baloo 2",sans-serif;color:#fff4e0;text-shadow:0 3px 0 #8c2f4b;margin-bottom:14px}
 #akaun h2{color:var(--gold);font-size:22px;margin:4px 0 12px}
 #akaun label{display:block;text-align:left;font-size:15px;color:var(--dim);margin:10px 0 4px}
@@ -49,13 +49,14 @@
 #log .siar{color:#ffcf6a;font-weight:700}
 #siaran{position:fixed;left:50%;transform:translateX(-50%);top:44px;width:min(620px,70vw);height:30px;overflow:hidden;z-index:7;pointer-events:none;background:linear-gradient(90deg,#0000,#2d1a33dd 12%,#2d1a33dd 88%,#0000)}#siaran span{position:absolute;left:0;top:0;white-space:nowrap;line-height:30px;font-weight:700;font-size:16px;color:#ffd45e;text-shadow:0 1px 3px #000}
 @media(max-height:520px){#siaran{top:34px;height:24px;width:min(460px,52vw)}#siaran span{line-height:24px;font-size:13px}}
-@media(max-height:520px){#akaun{padding:6px}#akaun .kad{padding:10px 16px 8px;width:min(460px,100%)}#akaun h1{font-size:24px;margin-bottom:6px}#akaun h2{font-size:18px;margin:0 0 6px}#akaun .tabs button{min-height:36px;padding:4px 8px}#akaun label{margin:4px 0 2px;font-size:13px}#akaun input{padding:5px 10px;font-size:15px}#akaun .utama{margin-top:8px;min-height:40px;padding:4px 10px}#akaun .ralat{margin-top:4px;font-size:13px;min-height:0}#akaun .watak{padding:6px 10px;margin:5px 0}#akaun .watak b{font-size:16px}#namaWatak{margin-bottom:6px}#namaWatak input{padding:5px 10px;font-size:15px}}
+@media(max-height:520px){#akaun{padding:6px}#akaun .kad{padding:10px 16px 8px;width:min(460px,100%)}#akaun h1{font-size:24px;margin-bottom:6px}#akaun h1 img{width:70px;margin:0 auto 2px}#akaun h2{font-size:18px;margin:0 0 6px}#akaun .tabs button{min-height:36px;padding:4px 8px}#akaun label{margin:4px 0 2px;font-size:13px}#akaun input{padding:5px 10px;font-size:15px}#akaun .utama{margin-top:8px;min-height:40px;padding:4px 10px}#akaun .ralat{margin-top:4px;font-size:13px;min-height:0}#akaun .watak{padding:6px 10px;margin:5px 0}#akaun .watak b{font-size:16px}#namaWatak{margin-bottom:6px}#namaWatak input{padding:5px 10px;font-size:15px}}
 @media(max-height:520px){#onl{bottom:60px;left:6px;width:min(300px,40vw)}#onl .atas button{min-height:30px;font-size:12px;padding:2px 8px}#log{max-height:4.2em;font-size:12px}#onl.buka #log{max-height:110px}}
 @media(max-width:760px) and (min-height:521px){#onl{bottom:190px;width:min(280px,calc(100vw - 20px))}#log{max-height:110px;font-size:13px}}
 `;
   document.head.append(css);
 
   // ---------- Skrin akaun ----------
+  const logoKad = () => { const h = mk('h1', '', kad), im = mk('img', '', h); im.src = 'logo.webp'; im.alt = 'Sovereign: Pusaka'; };
   const box = mk('div'); box.id = 'akaun'; document.body.append(box);
   const kad = mk('div', 'kad', box);
   let tab = 'masuk', emelAkhir = '';
@@ -76,7 +77,7 @@
 
   function skrinMasuk(msg, ok) {
     box.hidden = false; kad.innerHTML = '';
-    mk('h1', '', kad, 'Semangat Rimba');
+    kad.classList.add('tanpaLogo');
     if (tab === 'masuk' || tab === 'daftar') {
       const t = mk('div', 'tabs', kad);
       const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Log masuk'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Daftar');
@@ -143,7 +144,7 @@
 
   async function skrinWatak(msg) {
     box.hidden = false; kad.innerHTML = '';
-    mk('h1', '', kad, 'Semangat Rimba');
+    kad.classList.add('tanpaLogo');
     const s = (await sb.auth.getSession()).data.session;
     if (!s) return skrinMasuk();
     ONL.user = s.user;
@@ -191,7 +192,7 @@
       namaEr = mk('div', 'ralat', namaBox, 'Pilih jantina, tulis nama, kemudian tekan kelas.');
       $('sexes').before(namaBox);
     }
-    namaBox.hidden = false; namaIn.value = ''; setTimeout(() => namaIn.focus(), 50);
+    namaBox.hidden = false; namaIn.value = ''; try { DRAWS.forEach(f => f()); } catch (e) {} setTimeout(() => namaIn.focus(), 50);
   }
 
   async function cipta(s) {
@@ -288,8 +289,10 @@
       for (const [k, q] of ONL.rem) if (!ada.has(k)) { buang(q); ONL.rem.delete(k); }
       bilangan();
     });
-    ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== ONL.w.id) S.want = now() + 0.6; });
+    ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== ONL.w.id) { S.want = now() + 0.6; setTimeout(() => { for (const d of drops) if (d.own === ONL.w.id && !d.off) send('d', dropMsg(d)); }, 900); } });
     ch.on('broadcast', { event: 'g' }, ({ payload: p }) => terimaGerak(p));
+    ch.on('broadcast', { event: 'd' }, ({ payload: p }) => terimaDrop(p));
+    ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' sudah kutip barang itu'); } } });
     ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.an = 1; q.aim = { x: p.x, y: p.y }; } });
     ch.on('broadcast', { event: 'h' }, ({ payload: p }) => terimaPukul(p));
     ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, p.k + ' menumbangkan ' + p.v + '!', 'sis'));
@@ -339,8 +342,32 @@
     S.last = now(); S.want = 0;
   }
 
+  // ---------- Barang jatuh dikongsi ----------
+  const MILIK = 120; let dropN = 0;
+  const masa = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const dropMsg = d => ({ id: d.id, x: +d.x.toFixed(2), y: +d.y.toFixed(2), g: d.g, i: d.i, t: +d.t.toFixed(1), o: d.own, n: d.ownN });
+  function umumDrop() {
+    for (const d of drops) if (!d.id && !d.off) {
+      d.id = ONL.w.id.slice(0, 8) + '-' + (++dropN) + '-' + Math.random().toString(36).slice(2, 6);
+      d.own = ONL.w.id; d.ownN = ONL.w.nama;
+      send('d', dropMsg(d));
+    }
+  }
+  function terimaDrop(p) {
+    if (!p.id || drops.some(d => d.id === p.id) || (p.t || 0) >= 180) return;
+    if (!p.g && !p.i) return;
+    drops.push({ id: p.id, x: p.x, y: p.y, g: p.g, i: p.i, t: Math.max(.5, p.t || 0), own: p.o, ownN: p.n, rem: 1 });
+  }
+  window.dropOk = d => {
+    if (!d.own || !ONL.w || d.own === ONL.w.id || d.t >= MILIK) return true;
+    toast('Barang milik ' + d.ownN + '. Boleh dikutip dalam ' + masa(MILIK - d.t));
+    return false;
+  };
+  window.dropAmbil = d => { if (d.id && ONL.w) send('ambil', { id: d.id, n: ONL.w.nama }); };
+
   function tick() {
     if (!ONL.joined || !P) return;
+    umumDrop();
     const t = now(), d = P.path.length ? P.path[P.path.length - 1] : null;
     const dest = d ? d.x.toFixed(1) + ',' + d.y.toFixed(1) : '', ride = P.ride ? P.mount : '', dead = P.dead ? 1 : 0;
     const hp = Math.round(Math.max(0, P.hp) / stats().hp * 100);
@@ -427,6 +454,12 @@
   label = function () {
     _label();
     if (!ONL.w) return;
+    for (const d of drops) {
+      if (d.off || !d.own || dist(d, P) > 9) continue;
+      const a = pr(d.x, floorY(d.x, d.y) + .55, d.y); if (!a[2]) continue;
+      if (d.own !== ONL.w.id && d.t < MILIK) tag(a[0], a[1], 'Milik ' + d.ownN + ' · ' + masa(MILIK - d.t), '#c9b8d0', 11);
+      else if (d.t >= MILIK) tag(a[0], a[1], 'Hilang dalam ' + masa(180 - d.t), '#ffb0a0', 11);
+    }
     for (const q of ONL.rem.values()) {
       if (!q.r || !q.r.o.visible) continue;
       const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : 2.05), q.y);
