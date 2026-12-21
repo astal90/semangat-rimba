@@ -812,5 +812,7 @@ P={...fresh('pendekar'),cdm:1,x:22.5,y:24.5,cds:[0,0,0,0],t:0,an:0,face:1,path:[
 let last=performance.now(),prev=last,chk=last+4000,slow=16,acc=0,sv=0,hd=0;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(playing){update(dt);if((hd+=dt)>.1){hd=0;hud()}if((sv+=dt)>8){sv=0;save();petbar()}}else T+=dt;render(dt);slow=slow*.97+(n-prev)*.03;prev=n;if(n-chk>5000&&!document.hidden){chk=n;if(slow>34&&qual>0)quality(qual-1)}requestAnimationFrame(frame)}size();requestAnimationFrame(frame);
 cv.addEventListener('wheel',e=>{zoom=Math.max(9,Math.min(18,zoom+Math.sign(e.deltaY)*.9));e.preventDefault()},{passive:false});
-addEventListener('pagehide',save);const hot=window.claude?.hot;hot?.snapshot?.(()=>snap()||{});hot?.ready?.(d=>{if(d&&CLS[d.cls]&&!playing)begin(d)});
-</script></body></html>
+addEventListener('pagehide',()=>save());const hot=window.claude?.hot;hot?.snapshot?.(()=>snap()||{});hot?.ready?.(d=>{if(d&&CLS[d.cls]&&!playing)begin(d)});
+</script>
+<script src="supabase.js"></script><script src="online-config.js"></script><script src="online.js"></script>
+</body></html>
