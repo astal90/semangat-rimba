@@ -14,3 +14,5 @@ create policy "cipta sendiri" on public.watak for insert to authenticated
   with check (pemilik = auth.uid() and (select count(*) from public.watak w where w.pemilik = auth.uid()) < 3);
 create policy "kemas sendiri" on public.watak for update to authenticated using (pemilik = auth.uid()) with check (pemilik = auth.uid());
 create policy "padam sendiri" on public.watak for delete to authenticated using (pemilik = auth.uid());
+-- Projek Supabase baru tidak beri kebenaran jadual secara automatik:
+grant select, insert, update, delete on public.watak to authenticated;
