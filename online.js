@@ -42,12 +42,12 @@
 #onl .atas button{white-space:nowrap;background:#2d1a33e6;color:var(--ink);font-size:14px;padding:4px 10px;min-height:36px}
 #onl .atas button.on{background:var(--red);color:#2d0b10}
 #onl .bil{white-space:nowrap;font-size:13px;color:var(--dim);text-shadow:0 1px 3px #000}
-#log{margin-bottom:6px;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000;max-height:160px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#log{margin-bottom:6px;font-size:14px;line-height:1.35;text-shadow:0 1px 3px #000,0 0 2px #000;max-height:5.5em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:#170c1a66;border-radius:10px;padding:4px 8px}#log:empty{display:none}#onl.buka #log{max-height:160px;overflow:auto;justify-content:flex-start;pointer-events:auto}
 #log p{margin:0;transition:opacity .6s}#log p.lama{opacity:0}#onl.buka #log p.lama{opacity:.85}#log b{color:var(--gold)}#log .sis{color:#9fe8ff}
 #sembang{display:none;margin-bottom:6px;pointer-events:auto}#onl.buka #sembang{display:flex;gap:6px}#onl.buka #log{background:#170c1acc;border-radius:10px;padding:6px 8px}
 #sembang input{padding:6px 10px;font-size:15px}
 @media(max-height:520px){#akaun{padding:6px}#akaun .kad{padding:10px 16px 8px;width:min(460px,100%)}#akaun h1{font-size:24px;margin-bottom:6px}#akaun h2{font-size:18px;margin:0 0 6px}#akaun .tabs button{min-height:36px;padding:4px 8px}#akaun label{margin:4px 0 2px;font-size:13px}#akaun input{padding:5px 10px;font-size:15px}#akaun .utama{margin-top:8px;min-height:40px;padding:4px 10px}#akaun .ralat{margin-top:4px;font-size:13px;min-height:0}#akaun .watak{padding:6px 10px;margin:5px 0}#akaun .watak b{font-size:16px}#namaWatak{margin-bottom:6px}#namaWatak input{padding:5px 10px;font-size:15px}}
-@media(max-height:520px){#onl{bottom:60px;left:6px;width:min(300px,40vw)}#onl .atas button{min-height:30px;font-size:12px;padding:2px 8px}#log{max-height:70px;font-size:12px}}
+@media(max-height:520px){#onl{bottom:60px;left:6px;width:min(300px,40vw)}#onl .atas button{min-height:30px;font-size:12px;padding:2px 8px}#log{max-height:4.2em;font-size:12px}#onl.buka #log{max-height:110px}}
 @media(max-width:760px) and (min-height:521px){#onl{bottom:190px;width:min(280px,calc(100vw - 20px))}#log{max-height:110px;font-size:13px}}
 `;
   document.head.append(css);
@@ -506,14 +506,14 @@
     }, true);
     bilangan();
   }
-  function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); } else inp.blur(); }
+  function bukaSembang(on) { onl.classList.toggle('buka', on); if (on) { for (const k in keys) delete keys[k]; inp.focus(); logEl.scrollTop = logEl.scrollHeight; } else inp.blur(); }
   function bilangan() { if (bilEl) bilEl.textContent = (ONL.rem.size + 1) + ' pemain di sini'; }
   function logMsg(n, t, cls) {
     if (!logEl) return;
     const p = mk('p', cls || '', logEl);
     if (n) { mk('b', '', p, n + ': '); p.append(t); } else p.textContent = t;
     while (logEl.children.length > 30) logEl.firstChild.remove();
-    setTimeout(() => p.classList.add('lama'), 15000);
+    logEl.scrollTop = logEl.scrollHeight;
   }
 
   // ---------- Mula ----------
