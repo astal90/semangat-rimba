@@ -5,7 +5,7 @@
   const CFG = window.RIMBA_ONLINE || {};
   if (!CFG.url || !CFG.key || !window.supabase) return; // tiada server: main seperti biasa
 
-  const MAXW = 3, PVPK = 0.5, DOMAIN = '@pemain.semangat-rimba.com';
+  const MAXW = 3, PVPK = 0.5;
   const sb = window.supabase.createClient(CFG.url, CFG.key, {
     auth: { persistSession: true, storageKey: 'rimba-auth' },
     realtime: { params: { eventsPerSecond: 10 } }
@@ -17,9 +17,9 @@
   // ---------- Gaya ----------
   const css = document.createElement('style');
   css.textContent = `
-#akaun{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:linear-gradient(#0d2b2ecc,#1f1026ee)}
+#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d2b2ecc,#1f1026ee)}
 #akaun[hidden],#namaWatak[hidden]{display:none}
-#akaun .kad{width:min(420px,100%);background:var(--panel);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0009;text-align:center}
+#akaun .kad{margin:auto;width:min(420px,100%);background:var(--panel);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0009;text-align:center}
 #akaun h1{font:400 clamp(30px,7vw,48px)/1 Chango,"Baloo 2",sans-serif;color:#fff4e0;text-shadow:0 3px 0 #8c2f4b;margin-bottom:14px}
 #akaun h2{color:var(--gold);font-size:22px;margin:4px 0 12px}
 #akaun label{display:block;text-align:left;font-size:15px;color:var(--dim);margin:10px 0 4px}
@@ -27,7 +27,9 @@
 #akaun input:focus,#namaWatak input:focus{outline:none;border-color:var(--gold)}
 #akaun .tabs{display:flex;gap:6px;margin-bottom:6px}#akaun .tabs button{flex:1;background:var(--panel2);color:var(--ink)}#akaun .tabs button.on{background:var(--gold);color:#2d1a33}
 #akaun .utama{width:100%;margin-top:16px;font-size:18px}
-#akaun .lain{background:none;color:var(--dim);text-decoration:underline;font-weight:500;margin-top:10px}
+#akaun .lain{background:none;color:var(--dim);text-decoration:underline;font-weight:500;min-height:36px;padding:4px 6px}
+#akaun .bawah{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin-top:6px}
+#akaun .ralat.baik{color:#9ff0b0}
 #akaun .ralat{color:#ff9d8a;min-height:1.3em;margin-top:10px;font-size:15px}
 #akaun .watak{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}
 #akaun .watak div{flex:1;min-width:0}#akaun .watak b{display:block;color:var(--gold);font-size:18px;overflow:hidden;text-overflow:ellipsis}#akaun .watak small{color:var(--dim)}
@@ -44,58 +46,95 @@
 #log p{margin:0;transition:opacity .6s}#log p.lama{opacity:0}#onl.buka #log p.lama{opacity:.85}#log b{color:var(--gold)}#log .sis{color:#9fe8ff}
 #sembang{display:none;margin-bottom:6px;pointer-events:auto}#onl.buka #sembang{display:flex;gap:6px}#onl.buka #log{background:#170c1acc;border-radius:10px;padding:6px 8px}
 #sembang input{padding:6px 10px;font-size:15px}
-@media(max-width:760px){#onl{bottom:190px;width:min(280px,calc(100vw - 20px))}#log{max-height:110px;font-size:13px}}
+@media(max-height:520px){#akaun{padding:6px}#akaun .kad{padding:10px 16px 8px;width:min(460px,100%)}#akaun h1{font-size:24px;margin-bottom:6px}#akaun h2{font-size:18px;margin:0 0 6px}#akaun .tabs button{min-height:36px;padding:4px 8px}#akaun label{margin:4px 0 2px;font-size:13px}#akaun input{padding:5px 10px;font-size:15px}#akaun .utama{margin-top:8px;min-height:40px;padding:4px 10px}#akaun .ralat{margin-top:4px;font-size:13px;min-height:0}#akaun .watak{padding:6px 10px;margin:5px 0}#akaun .watak b{font-size:16px}#namaWatak{margin-bottom:6px}#namaWatak input{padding:5px 10px;font-size:15px}}
+@media(max-height:520px){#onl{bottom:60px;left:6px;width:min(300px,40vw)}#onl .atas button{min-height:30px;font-size:12px;padding:2px 8px}#log{max-height:70px;font-size:12px}}
+@media(max-width:760px) and (min-height:521px){#onl{bottom:190px;width:min(280px,calc(100vw - 20px))}#log{max-height:110px;font-size:13px}}
 `;
   document.head.append(css);
 
   // ---------- Skrin akaun ----------
   const box = mk('div'); box.id = 'akaun'; document.body.append(box);
   const kad = mk('div', 'kad', box);
-  let tab = 'masuk';
+  let tab = 'masuk', emelAkhir = '';
+  const SITE = CFG.site || 'https://astal90.github.io/semangat-rimba/';
   const ralatAuth = e => {
     const m = (e && (e.message || e.error_description || e.msg)) || String(e);
-    if (/invalid login/i.test(m)) return 'Nama pengguna atau kata laluan salah.';
-    if (/already registered|already exists/i.test(m)) return 'Nama pengguna ini sudah diambil.';
-    if (/not confirmed/i.test(m)) return 'Akaun belum disahkan. Pentadbir perlu matikan "Confirm email" di Supabase.';
+    if (/invalid login/i.test(m)) return 'E-mel atau kata laluan salah.';
+    if (/already registered|already exists/i.test(m)) return 'E-mel ini sudah didaftarkan. Sila log masuk.';
+    if (/not confirmed/i.test(m)) return 'E-mel belum disahkan. Buka e-mel daripada kami dan tekan pautan pengesahan.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Terlalu banyak cubaan. Tunggu sebentar dan cuba lagi.';
+    if (/invalid.*email|email.*invalid|unable to validate/i.test(m)) return 'Alamat e-mel tidak sah.';
+    if (/same.*password|different from the old/i.test(m)) return 'Kata laluan baru mesti berbeza daripada yang lama.';
     if (/password/i.test(m)) return 'Kata laluan mesti sekurang-kurangnya 6 aksara.';
     if (/fetch|network|failed/i.test(m)) return 'Tiada sambungan internet. Cuba lagi.';
     return m;
   };
+  const emelOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
-  function skrinMasuk(msg) {
-    kad.innerHTML = '';
+  function skrinMasuk(msg, ok) {
+    box.hidden = false; kad.innerHTML = '';
     mk('h1', '', kad, 'Semangat Rimba');
-    const t = mk('div', 'tabs', kad);
-    const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Log masuk'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Daftar');
-    b1.onclick = () => { tab = 'masuk'; skrinMasuk(); }; b2.onclick = () => { tab = 'daftar'; skrinMasuk(); };
-    const f = mk('form', '', kad);
-    mk('label', '', f, 'Nama pengguna');
-    const u = mk('input', '', f); u.autocomplete = 'username'; u.maxLength = 16; u.placeholder = 'huruf, nombor atau _';
-    mk('label', '', f, 'Kata laluan');
-    const p = mk('input', '', f); p.type = 'password'; p.autocomplete = tab === 'daftar' ? 'new-password' : 'current-password';
-    let p2 = null;
-    if (tab === 'daftar') { mk('label', '', f, 'Ulang kata laluan'); p2 = mk('input', '', f); p2.type = 'password'; p2.autocomplete = 'new-password'; }
-    const go = mk('button', 'utama', f, tab === 'daftar' ? 'Daftar akaun' : 'Log masuk'); go.type = 'submit';
-    const er = mk('div', 'ralat', f, msg || '');
-    const off = mk('button', 'lain', kad, 'Main tanpa akaun (simpanan di peranti ini sahaja)');
-    off.onclick = () => { box.hidden = true; ONL.mode = ''; };
+    if (tab === 'masuk' || tab === 'daftar') {
+      const t = mk('div', 'tabs', kad);
+      const b1 = mk('button', tab === 'masuk' ? 'on' : '', t, 'Log masuk'), b2 = mk('button', tab === 'daftar' ? 'on' : '', t, 'Daftar');
+      b1.onclick = () => { tab = 'masuk'; skrinMasuk(); }; b2.onclick = () => { tab = 'daftar'; skrinMasuk(); };
+    } else mk('h2', '', kad, tab === 'lupa' ? 'Lupa kata laluan' : 'Kata laluan baru');
+    const f = mk('form', 'borang', kad);
+    let u = null, p = null, p2 = null;
+    if (tab !== 'baru') { mk('label', '', f, 'E-mel'); u = mk('input', '', f); u.type = 'email'; u.autocomplete = 'email'; u.value = emelAkhir; u.placeholder = 'nama@gmail.com'; }
+    if (tab !== 'lupa') { mk('label', '', f, tab === 'baru' ? 'Kata laluan baru' : 'Kata laluan'); p = mk('input', '', f); p.type = 'password'; p.autocomplete = tab === 'masuk' ? 'current-password' : 'new-password'; }
+    if (tab === 'daftar' || tab === 'baru') { mk('label', '', f, 'Ulang kata laluan'); p2 = mk('input', '', f); p2.type = 'password'; p2.autocomplete = 'new-password'; }
+    const label = { masuk: 'Log masuk', daftar: 'Daftar akaun', lupa: 'Hantar e-mel reset', baru: 'Simpan kata laluan' }[tab];
+    const go = mk('button', 'utama', f, label); go.type = 'submit';
+    const er = mk('div', 'ralat' + (ok ? ' baik' : ''), f, msg || '');
+    const bawah = mk('div', 'bawah', kad);
+    if (tab === 'masuk') { const l = mk('button', 'lain', bawah, 'Lupa kata laluan?'); l.onclick = () => { emelAkhir = u.value.trim(); tab = 'lupa'; skrinMasuk(); }; }
+    if (tab === 'lupa') { const l = mk('button', 'lain', bawah, 'Kembali ke log masuk'); l.onclick = () => { tab = 'masuk'; skrinMasuk(); }; }
+    if (tab !== 'baru') { const off = mk('button', 'lain', bawah, 'Main tanpa akaun'); off.onclick = () => { box.hidden = true; ONL.mode = ''; }; }
+    let resend = null;
+    const tunjukResend = em => {
+      if (resend) return;
+      resend = mk('button', 'lain', bawah, 'Hantar semula e-mel pengesahan');
+      resend.onclick = async () => {
+        resend.disabled = true;
+        const { error } = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: SITE } });
+        er.className = 'ralat' + (error ? '' : ' baik'); er.textContent = error ? ralatAuth(error) : 'E-mel pengesahan dihantar semula ke ' + em + '.';
+        setTimeout(() => { resend.disabled = false; }, 30000);
+      };
+    };
     f.onsubmit = async ev => {
-      ev.preventDefault(); er.textContent = '';
-      const nm = u.value.trim().toLowerCase();
-      if (!/^[a-z0-9_]{3,16}$/.test(nm)) { er.textContent = 'Nama pengguna 3 hingga 16 aksara: huruf, nombor atau _.'; return; }
-      if (p.value.length < 6) { er.textContent = 'Kata laluan mesti sekurang-kurangnya 6 aksara.'; return; }
+      ev.preventDefault(); er.className = 'ralat'; er.textContent = '';
+      const em = u ? u.value.trim().toLowerCase() : '';
+      if (u && !emelOk(em)) { er.textContent = 'Masukkan alamat e-mel yang betul.'; return; }
+      if (p && p.value.length < 6) { er.textContent = 'Kata laluan mesti sekurang-kurangnya 6 aksara.'; return; }
       if (p2 && p2.value !== p.value) { er.textContent = 'Kata laluan tidak sama.'; return; }
+      if (u) emelAkhir = em;
       go.disabled = true; go.textContent = 'Sebentar...';
       try {
-        const cred = { email: nm + DOMAIN, password: p.value };
-        const r = tab === 'daftar' ? await sb.auth.signUp({ ...cred, options: { data: { nama: nm } } }) : await sb.auth.signInWithPassword(cred);
+        if (tab === 'lupa') {
+          const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: SITE });
+          if (error) throw error;
+          tab = 'masuk'; return skrinMasuk('Jika e-mel ini berdaftar, pautan reset kata laluan sudah dihantar. Semak peti masuk (dan folder Spam).', 1);
+        }
+        if (tab === 'baru') {
+          const { error } = await sb.auth.updateUser({ password: p.value });
+          if (error) throw error;
+          tab = 'masuk'; toast('Kata laluan baru disimpan.'); return skrinWatak();
+        }
+        const r = tab === 'daftar'
+          ? await sb.auth.signUp({ email: em, password: p.value, options: { emailRedirectTo: SITE } })
+          : await sb.auth.signInWithPassword({ email: em, password: p.value });
         if (r.error) throw r.error;
-        if (!r.data.session) throw new Error('not confirmed');
+        if (!r.data.session) { tab = 'masuk'; return skrinMasuk('Akaun didaftarkan! Kami sudah hantar e-mel pengesahan ke ' + em + '. Tekan pautan dalam e-mel itu, kemudian log masuk di sini.', 1); }
         await skrinWatak();
-      } catch (e) { er.textContent = ralatAuth(e); go.disabled = false; go.textContent = tab === 'daftar' ? 'Daftar akaun' : 'Log masuk'; }
+      } catch (e) {
+        er.textContent = ralatAuth(e); go.disabled = false; go.textContent = label;
+        if (/not confirmed/i.test(e && e.message || '')) tunjukResend(em);
+      }
     };
-    setTimeout(() => u.focus(), 50);
+    setTimeout(() => (u && !u.value ? u : p || u).focus(), 50);
   }
+  sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { tab = 'baru'; skrinMasuk('Masukkan kata laluan baru anda.', 1); } });
 
   const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'perempuan' : 'lelaki') + ', level ' + (d.lv || 1);
 
@@ -105,7 +144,7 @@
     const s = (await sb.auth.getSession()).data.session;
     if (!s) return skrinMasuk();
     ONL.user = s.user;
-    const akaun = (s.user.email || '').split('@')[0];
+    const akaun = s.user.email || '';
     mk('h2', '', kad, 'Pilih watak');
     const er = mk('div', 'ralat');
     const senarai = mk('div', '', kad, 'Memuatkan...');
@@ -479,5 +518,6 @@
 
   // ---------- Mula ----------
   addEventListener('beforeunload', () => { if (ONL.w) save(); });
-  sb.auth.getSession().then(r => r.data.session ? skrinWatak() : skrinMasuk()).catch(() => skrinMasuk('Tiada sambungan ke server. Anda boleh main tanpa akaun.'));
+  const pulih = /type=recovery/.test(location.hash + location.search);
+  sb.auth.getSession().then(r => pulih ? (tab = 'baru', skrinMasuk('Masukkan kata laluan baru anda.', 1)) : r.data.session ? skrinWatak() : skrinMasuk()).catch(() => skrinMasuk('Tiada sambungan ke server. Anda boleh main tanpa akaun.'));
 })();
