@@ -342,10 +342,11 @@ function moveHero(r,t,s){const M=r.mo||={run:0,ph:0,t,x:null,air:0,ride:0,land:0
  r.hand.quaternion.copy(inv.copy(W.LeftHand).invert().multiply(w1));
  g.position.set(pxx*HS,(M.ride>.5?r.hip.position.y+.02-.25*HS+(s.mov?Math.sin(t*24)*.012:0):(.9+py)*HS),pzz*HS);
  r.body.rotation.set(lean+hp,hyaw+cyaw,0);r.hip.position.y=.84+py*.9;r.cape.rotation.x=.06+R*(.62+Math.sin(t*13)*.09)+M.air*.9+Math.sin(t*1.8)*.03;
- if(r.hero.FA){heroClip(r,M,s,t,dt,{R,K,kw,bow,pole,pipe,py,pxx,pzz});staffPose(r,M,s,K,kw)}}
+ if(r.hero.FA){heroClip(r,M,s,t,dt,{R,K,kw,bow,pole,pipe,py,pxx,pzz});staffPose(r,M,s,K,kw);wpnRide(r,M)}}
+function wpnRide(r,M){const m=r.wpn;if(!m)return;const by=r.hero.by;if(M.ride>.5){const st=m.userData.st,p=st?by.Spine2:by.Hips;if(m.parent!==p){p.add(m);m.scale.setScalar(m.userData.s*1.08);if(st){m.position.set(.05,-.55,-.16);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}}m.visible=!r.hero.ghost}else if(m.parent!==r.hand&&!m.userData.st){r.hand.add(m);m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}else if(m.userData.st&&m.parent!==r.hand&&m.parent!==r.o){r.hand.add(m);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}}
 // tongkat: diam = tegak cecah tanah di sisi tangan kanan; bergerak/menyerang = dipegang macam pedang
 const SV1=new T3.Vector3(),SV2=new T3.Vector3(),SV3=new T3.Vector3();
-function staffPose(r,M,s,K,kw){const m=r.wpn;if(!m||!m.userData.st)return;const by=r.hero.by;if(r.hand.parent!==by.RightHand){by.RightHand.add(r.hand);r.hand.position.copy(r.hero.gripR)}r.hand.quaternion.copy(GRIP);
+function staffPose(r,M,s,K,kw){const m=r.wpn;if(!m||!m.userData.st||M.ride>.5)return;const by=r.hero.by;if(r.hand.parent!==by.RightHand){by.RightHand.add(r.hand);r.hand.position.copy(r.hero.gripR)}r.hand.quaternion.copy(GRIP);
  const idle=M.run<.25&&!(K&&kw>.05)&&M.air<.05&&M.ride<.5&&!s.dead;
  if(!idle){if(m.parent!==r.hand){r.hand.add(m);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}m.position.set(0,-.62*m.userData.s,0)}
  else{if(m.parent!==r.o)r.o.add(m);r.o.updateMatrixWorld(true);by.RightHand.getWorldPosition(SV1);r.o.worldToLocal(SV1);r.hand.getWorldScale(SV2);r.o.getWorldScale(SV3);m.scale.setScalar(SV2.x/SV3.x*m.userData.s);m.position.set(SV1.x,0,SV1.z);m.rotation.set(0,0,0)}
@@ -581,23 +582,27 @@ const BAJU={asal:['Zirah Asal',0,1,'Baju permulaan',{},{}],
  bulan:['Zirah Bulan',3500,10,'Serangan +12%',{zirah:1,c:'#4a4a8f',c2:'#dfe8ff',d:'#2c2b5c',jubah:'#23245a',hat:'tanjak',m:['#5d6aa0','#97a7d6','#eef3ff']},{atk:1.12}],
  akar:['Warisan Akar',0,1,'Serangan +10%, pertahanan +15%',{zirah:1,c:'#5c2f3f',c2:'#ff9d6a',d:'#331c2b',jubah:'#7a1f35',hat:'tanjak',m:['#3a2636','#7a4c50','#d08b6c']},{atk:1.1,def:1.15}]};
 // tunggangan model: Harimau Putih Dewa (model statik + rangka kita sendiri)
-const TIGER_S=2;let tigerG;
+const TIGER_S=2,TIGER_LEG=[[-.107,.379],[.091,.344],[-.116,-.185],[.08,-.235]];let tigerG;
 function tigerRig(){if(tigerG===undefined){const H=typeof MOUNT_HARIMAU!=='undefined'?MOUNT_HARIMAU:null;if(!H||!heroOK){tigerG=null}else{
  const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,g=new T3.BufferGeometry(),f=(a,q)=>Float32Array.from(a,v=>v/q);g.setAttribute('position',new T3.BufferAttribute(f(new Int16Array(raw(H.pos)),32000/H.sc),3));g.setAttribute('normal',new T3.BufferAttribute(f(new Int8Array(raw(H.nor)),127),3));g.setAttribute('uv',new T3.BufferAttribute(f(new Uint16Array(raw(H.uv)),65535),2));g.setIndex(new T3.BufferAttribute(H.i32?new Uint32Array(raw(H.i)):new Uint16Array(raw(H.i)),1));
  const P=g.attributes.position,n=P.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4),ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
- for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),L=x<0,leg=1-ss(.17,.28,y),wg=ss(.11,.22,Math.abs(x))*ss(.48,.6,y)*(1-leg),hd=ss(.38,.48,z)*ss(.3,.42,y)*(1-leg)*(1-wg),tl=(1-ss(-.4,-.3,z))*(1-leg)*(1-wg),bd=Math.max(0,1-leg-wg-hd-tl);
-  si.set([z>.14?(L?4:5):(L?6:7),L?8:9,z>0?2:3,1],i*4);sw.set([leg,wg,z>0?hd:tl,bd],i*4)}
+ for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);let j=0,d=9;TIGER_LEG.forEach((c,k)=>{const e=Math.hypot(x-c[0],z-c[1]);if(e<d){d=e;j=k}});
+  const lw=(1-ss(.1,.18,d))*(1-ss(.26,.38,y)),kn=lw*(1-ss(.13,.21,y)),up=lw-kn,wg=ss(.11,.22,Math.abs(x))*ss(.48,.6,y)*(1-lw),hd=ss(.38,.48,z)*ss(.3,.42,y)*(1-lw)*(1-wg),tl=(1-ss(-.4,-.3,z))*(1-lw)*(1-wg),bd=Math.max(0,1-lw-wg-hd-tl);
+  si.set([wg>up?(x<0?12:13):4+j,8+j,z>0?2:3,1],i*4);sw.set([Math.max(wg,up),kn,z>0?hd:tl,bd],i*4)}
  g.setAttribute('skinIndex',new T3.BufferAttribute(si,4));g.setAttribute('skinWeight',new T3.BufferAttribute(sw,4));
  const t=new T3.TextureLoader().load('mount-harimau.jpg');t.flipY=false;t.encoding=T3.sRGBEncoding;t.anisotropy=4;tigerG={g,m:new T3.MeshStandardMaterial({map:t,roughness:.7,metalness:.05,color:new T3.Color(.92,.92,.92)})}}}
  if(!tigerG)return null;const o=new T3.Group(),body=new T3.Group();body.scale.setScalar(TIGER_S);o.add(body);
- const q=new T3.SkinnedMesh(tigerG.g,tigerG.m),B=Array.from({length:10},()=>new T3.Bone()),[b0,bd,hd,tl,fl,fr,bl,br,wl,wr]=B;
- bd.position.set(0,.4,.1);hd.position.set(0,.05,.32);tl.position.set(0,-.1,-.42);fl.position.set(-.1,-.15,.3);fr.position.set(.1,-.15,.28);bl.position.set(-.12,-.15,-.22);br.position.set(.08,-.15,-.27);wl.position.set(-.12,.15,-.1);wr.position.set(.12,.15,-.1);
- b0.add(bd);bd.add(hd,tl,fl,fr,bl,br,wl,wr);q.add(b0);q.bind(new T3.Skeleton(B));q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;body.add(q);
- return{o,k:'harimau',body,head:hd,tail:tl,tiger:{bd,hd,tl,fl,fr,bl,br,wl,wr},fly:false}}
-function tigerAnim(r,t,mov,atk){const T=r.tiger,w=t*9,a=mov?.55:0;T.fl.rotation.x=Math.sin(w)*a;T.fr.rotation.x=Math.sin(w+.6)*a;T.bl.rotation.x=Math.sin(w+Math.PI)*a;T.br.rotation.x=Math.sin(w+Math.PI+.6)*a;
- T.bd.position.y=.4+(mov?Math.abs(Math.sin(w))*.02:Math.sin(t*2)*.004);T.bd.rotation.x=mov?Math.sin(w*2)*.03:0;
- const fl=mov?.3+Math.sin(t*7)*.35:.12+Math.sin(t*1.5)*.06;T.wl.rotation.z=-fl;T.wr.rotation.z=fl;
- T.hd.rotation.x=(mov?Math.sin(w*2)*.05:Math.sin(t*1.3)*.04)-atk*.4;T.tl.rotation.set(mov?.15:0,Math.sin(t*(mov?6:2))*.3,0)}
+ const q=new T3.SkinnedMesh(tigerG.g,tigerG.m),B=Array.from({length:14},()=>new T3.Bone()),[b0,bd,hd,tl]=B,up=B.slice(4,8),kn=B.slice(8,12),[wl,wr]=B.slice(12);
+ bd.position.set(0,.4,.1);hd.position.set(0,.05,.32);tl.position.set(0,-.1,-.42);wl.position.set(-.12,.15,-.1);wr.position.set(.12,.15,-.1);b0.add(bd);bd.add(hd,tl,wl,wr);
+ TIGER_LEG.forEach((c,k)=>{up[k].position.set(c[0],-.04,c[1]-.1);bd.add(up[k]);kn[k].position.set(0,-.21,0);up[k].add(kn[k])});
+ q.add(b0);q.bind(new T3.Skeleton(B));q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;body.add(q);
+ return{o,k:'harimau',body,head:hd,tail:tl,tiger:{bd,hd,tl,up,kn,wl,wr},fly:false}}
+// lari: gallop (kaki depan berpasangan, kaki belakang bertentangan), lutut lipat bila kaki diayun ke depan; sayap sentiasa mengepak
+function tigerAnim(r,t,mov,atk){const T=r.tiger,w=t*10;
+ [0,.45,Math.PI,Math.PI+.45].forEach((ph,k)=>{const a=w+ph,sw=mov?Math.sin(a)*.62:0,lift=mov?Math.max(0,-Math.cos(a)):0;T.up[k].rotation.x=sw;T.kn[k].rotation.x=(k<2?1:-1)*lift*1.15+(k<2?-.1:.08)*lift})
+ T.bd.position.y=.4+(mov?Math.abs(Math.sin(w))*.03:Math.sin(t*2)*.005);T.bd.rotation.x=mov?Math.sin(w+.5)*.07:0;
+ const fl=mov?.35+Math.sin(t*8)*.5:.25+Math.sin(t*3)*.3,sx=mov?Math.cos(t*8)*.15:Math.cos(t*3)*.08;T.wl.rotation.set(sx,0,-fl);T.wr.rotation.set(sx,0,fl);
+ T.hd.rotation.x=(mov?-Math.sin(w+.5)*.07:Math.sin(t*1.3)*.04)-atk*.4;T.tl.rotation.set(mov?.15+Math.sin(w)*.1:0,Math.sin(t*(mov?6:2))*.3,0)}
 const MT={seladang:['Seladang Baldu',250,2,1.5,50],rusa:['Rusa Kabus',1300,7,1.75,60],kuau:['Kuau Raja Angin',4200,11,2,62],pari:['Pari Awan',0,1,2.2,44],harimau:['Harimau Putih Dewa',0,1,1.9,58]};
 // ---------- Keadaan ----------
 let P=null,z='kampung',W=null,mobs=[],fx=[],shots=[],nums=[],pets=[],T=0,drops=[],streak=0,streakT=0,hs=0,auto=false,click=null,muted=false,playing=false,goal=null,hidden=0;
