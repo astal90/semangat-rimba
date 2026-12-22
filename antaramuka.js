@@ -81,7 +81,17 @@ function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=f
  const baris=(n,k,t,f)=>{const r=uiEl('div','row',p),d=uiEl('div','',r);uiEl('b','',d,n);uiEl('small','',d,k);const b=uiEl('button','',r,t);b.onclick=f};
  baris('Bunyi','Kesan bunyi dalam game',muted?'Mati':'Hidup',()=>{$('bSnd').click();tetapanUI()});
  baris('Kualiti grafik','Pilih Rendah kalau game terasa berat',$('bGfx').dataset.l==='Grafik'?'Auto':$('bGfx').dataset.l||'Auto',()=>{$('bGfx').click();tetapanUI()});
- baris('Akaun','Simpan permainan, kemudian kembali ke skrin pilih watak','Tukar watak',()=>tukarWatak())}
+ baris('Akaun','Simpan permainan, kemudian kembali ke skrin pilih watak','Tukar watak',()=>tukarWatak());
+ const v=uiEl('small','versi',p,'Versi '+versiTeks(VERSI.kini)+(VERSI.baru?' (ada versi baru: '+versiTeks(VERSI.baru)+')':''));semakVersi().then(()=>{if(v.isConnected)v.textContent='Versi '+versiTeks(VERSI.kini)+(VERSI.baru?' (ada versi baru: '+versiTeks(VERSI.baru)+')':VERSI.web?' (terkini)':' (tak dapat semak versi baru)')})}
+// ---------- Versi: app hanya mengambil versi baru semasa dibuka, jadi beritahu pemain yang sedang main bila ada yang baru ----------
+const VERSI={kini:0,baru:0,web:0,url:'https://astal90.github.io/semangat-rimba/version.json',tutup:0},versiTeks=v=>v?String(v).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$1.$2.$3.$4$5'):'?';
+const bacaVersi=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():0).then(j=>j&&j.v||0).catch(()=>0);
+async function semakVersi(){if(!VERSI.kini)VERSI.kini=await bacaVersi('version.json');const v=await bacaVersi(VERSI.url+'?t='+Date.now());VERSI.web=v;if(VERSI.kini&&v>VERSI.kini){VERSI.baru=v;versiUI()}}
+function versiUI(){if($('versiBaru')||VERSI.tutup===VERSI.baru)return;const e=uiEl('div','',document.body);e.id='versiBaru';e.setAttribute('role','status');const web=/^https?:$/.test(location.protocol)&&location.hostname!=='appassets.androidplatform.net',exe=location.protocol==='app:';
+ uiEl('span','',e,web?'Versi baru game sudah ada.':'Versi baru game sudah ada. Tutup dan buka semula game untuk dapatkannya.');
+ if(web||exe){const b=uiEl('button','',e,web?'Muat semula':'Tutup game');b.onclick=()=>{if(playing)save();web?location.reload():setTimeout(()=>window.close(),600)}}
+ const x=uiEl('button','q',e,'Nanti');x.onclick=()=>{VERSI.tutup=VERSI.baru;e.remove()}}
+semakVersi();setInterval(semakVersi,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)semakVersi()});
 // ---------- Cari jalan: senarai tempat dalam peta semasa ----------
 function cariUI(){open='cari';const p=$('panel');p.className='cari';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Cari jalan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;uiEl('small','map',p,W.d.n);
  const L=tempatPeta();for(const[k,t]of[['npc','Orang'],['raksasa','Kawasan raksasa'],['pintu','Pintu ke peta lain']]){const q=L.filter(a=>a.k===k);if(!q.length)continue;uiEl('h3','',p,t);const g=uiEl('div','snr',p);for(const a of q){const b=uiEl('button','q '+k,g);uiEl('span','',b,a.n);if(a.lv>1||k==='raksasa')uiEl('small','',b,'Lv'+a.lv);b.onclick=()=>{shut();pergi(a);toast('Berjalan ke '+a.n)}}}}
