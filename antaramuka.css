@@ -72,8 +72,8 @@
 .petw .uns{background:url(ui/pet-unsur.webp) 0 0/500% 100%}.petw .uns span{position:absolute;left:0;right:0;top:62%;text-align:center;font-size:max(8.5px,2.25cqw);font-weight:700;line-height:1.1;color:#fff0c0;text-shadow:0 0 3px #000,0 1px 2px #000}
 .petw .bin{display:grid;place-items:center;font-size:max(9px,2.6cqw);font-weight:800;line-height:1;color:#3a1c00;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .win.petw .dlm>.brs{border-radius:2.2cqw}.win.petw .dlm>.brs:hover{background:none}.win.petw .dlm>.brs.on{box-shadow:0 0 0 .45cqw #fff3c4,0 0 2.4cqw #ffcf6a}
-.petw .pic,.petw .pnm,.petw .pin,.petw .pxp,.petw .uns,.petw .bin{pointer-events:none}
-.petw .pnm{display:flex;align-items:center;font-size:max(9.5px,2.9cqw);font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
+.petw .pic,.petw .pin,.petw .pxp,.petw .uns,.petw .bin{pointer-events:none}
+.petw .pnm{text-align:left;display:flex;align-items:center;font-size:max(9.5px,2.9cqw);font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-shadow:0 1px 2px #000}
 .petw .pin{display:flex;align-items:center;font-size:max(8.5px,2.45cqw);font-weight:700;line-height:1;color:#3a1c00;white-space:pre}.petw .pin.kn{justify-content:center;opacity:.75}
 .petw .pxp{border-radius:9px;background:#3a1c00;overflow:hidden}.petw .pxp i{display:block;height:100%;background:linear-gradient(#a8f07a,#3f8f2c)}
 .win.petw .dlm>.smp{background:linear-gradient(#6f62b0,#372c6c);color:#fff;font-size:max(8px,2.35cqw);font-weight:700;border-radius:1.4cqw}.win.petw .dlm>.evo{background:linear-gradient(#ffe68a,#d9861c);box-shadow:0 0 0 1px #6a3200,0 0 1.6cqw #fff3b0;color:#4a1c00;font-size:max(9px,2.6cqw);font-weight:800;border-radius:1.4cqw}
@@ -84,6 +84,16 @@
 .win.skillw .skb{text-align:left;border-radius:2cqw}.win.skillw .skb canvas{position:absolute;left:1.9%;top:8.5%;width:17.8%;height:83%;border-radius:1cqw}.win.skillw .skb b{position:absolute;left:24.8%;right:12%;top:15%;font-size:max(11px,3.5cqw);line-height:1.1;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
 .win.skillw .skb .t{position:absolute;left:24.8%;top:62%;display:flex;gap:1.2cqw;font-size:max(10px,2.9cqw);line-height:1.1;font-weight:600;color:#f2ede0;white-space:nowrap}.win.skillw .skb i{font-style:normal;color:#ffd84a}.win.skillw .skb i:nth-of-type(2){margin-left:1.6cqw}.win.skillw .skb .f{position:absolute;right:3.5%;top:15%;font-size:max(9px,2.5cqw);line-height:1.2;font-weight:700;color:var(--gold)}
 .win.skillw .skb u{position:absolute;left:24.8%;top:55%;height:2.4%;background:linear-gradient(90deg,#ffd84a,#ff9d3a);border-radius:9px}.win.skillw .skb.kc canvas{filter:grayscale(.9) brightness(.55)}.win.skillw .skb.kc b,.win.skillw .skb.kc .t{color:#a59c8c}.win.skillw .skb.on{box-shadow:inset 0 0 0 .35cqw #ffcf6a,inset 0 0 3cqw #ffb84a44}
+.nmpet{width:100%;margin-top:8px;font:600 16px "Baloo 2",system-ui,sans-serif;padding:6px 10px;border-radius:8px;border:2px solid #8a7a5a;background:#0a090d;color:var(--ink)}.nmpet:focus{outline:none;border-color:var(--gold)}
+/* bingkai kompos */
+#panel.win.kompos{--a:.8003;--w:min(calc(100vw - 6px),calc((100vh - 6px)*var(--a)),430px)}
+.kompos .knm,.kompos .kpt{display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.1;color:#ffe6a8;font-size:max(10px,3cqw);text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
+.kompos .ksy{display:flex;align-items:center;justify-content:center;font-size:max(9.5px,2.7cqw);font-weight:600;line-height:1;color:#d5ebe6;white-space:pre}.kompos .ksy.ok{color:#9ff0b0}.kompos .ksy.ok::after{content:' ✓'}
+.kompos .kgn{display:flex;align-items:center;font-size:max(9.5px,2.8cqw);font-weight:700;line-height:1.1;color:#ffeec2}
+.win.kompos .dlm>.ksn{display:flex;align-items:center;gap:.9cqw;color:#d5ebe6;font-size:max(8.5px,2.2cqw);font-weight:600}.kompos .ksn i{width:4cqw;text-align:center;font-style:normal;color:#9ff0b0;font-weight:800}.kompos .ksn span{background:#04191c;padding-right:1cqw}
+.win.kompos .akr:not(.on) canvas{filter:grayscale(.8) brightness(.6)}.win.kompos .akr .n{font-size:max(8.5px,2.1cqw)}.win.kompos .dlm>.kak{font-size:max(8.5px,2.35cqw);font-weight:700;color:#a9c4bf}.win.kompos .dlm>.kak.on{color:#ffe28a}
+.kompos .klt{overflow:hidden auto;display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;align-content:start;padding:.6cqw}.kompos .klt p{grid-column:1/-1;font-size:max(10px,2.7cqw);color:#ffb0a0;text-align:center;padding:4cqw 3cqw}
+.win.kompos .kpp{display:flex;flex-direction:column;align-items:center;background:#0c2a2e;border:1px solid #6b5a34;line-height:1.1;padding:.5cqw .3cqw .8cqw}.win.kompos .kpp.on{border-color:#ffcf6a;box-shadow:inset 0 0 2cqw #ffb84a88}.kpp canvas{width:11cqw;height:11cqw}.kpp b,.kpp small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:max(8.5px,2.2cqw)}.kpp small{color:#cfe0d8}
 /* telefon: bar menu tanpa petak; petak skill jadi kelompok di kanan bawah supaya senang ditekan */
 @media(max-height:520px),(max-width:760px){:root{--hudw:178px;--petaw:142px;--barw:min(100vw - 170px,660px);--barh:calc(var(--barw)*188/2172);--lk:4px}
 #me{left:3px;top:2px}#bawah{--kt:18px;left:calc(3px + var(--hudw)*.455);top:calc(3px + var(--hudw)*333/800*.775)}#status{gap:2px}#pets{left:calc(var(--hudw) + 7px);top:4px;gap:3px;--pt:36px;--ptw:110px}#pets .nm{padding:2px 4px 3px 9px;top:1px}#pets .nm b{font-size:9.5px}#pets .xp{height:3px;margin-top:2px}#pets .lp{font-size:10.5px;left:calc(var(--pt) - 11px);top:calc(var(--pt) - 11px)}#pets .ak{gap:3px;left:calc(var(--pt) - 3px);top:calc(var(--pt) - 15px)}#pets .ak button{font-size:9px;padding:4px 3px}#pets .ak button::after{inset:-3px -1px -9px}#foe{top:58px!important}
@@ -97,7 +107,7 @@
 #panel{width:min(400px,calc(100vw - 16px));max-height:84vh}
 #panel.beg{inset:auto 4px 4px auto}#panel.win.beg{--w:min(calc(100vw - 8px),calc(66vh*1.5),420px)}#panel.win.kedai{--w:min(calc(100vw - 6px),calc(88vh*var(--a)),560px)}#panel.win.karakter{--w:min(calc(100vw - 6px),calc(94vh*var(--a)),560px)}}
 /* telefon melintang: bingkai pet lebih tinggi daripada skrin, jadi ia ditatal */
-@media(max-height:520px){#panel.win.petw{--w:min(calc(100vw - 6px),370px);max-height:calc(100vh - 6px);overflow:hidden auto;touch-action:pan-y}}
+@media(max-height:520px){#panel.win:is(.petw,.kompos){--w:min(calc(100vw - 6px),370px);max-height:calc(100vh - 6px);overflow:hidden auto;touch-action:pan-y}}
 @media(max-height:380px){#quest{width:215px}}
 /* telefon menegak */
 @media(max-width:760px) and (min-height:521px){:root{--barw:100vw;--barh:100px;--lk:calc(var(--barh) + 4px)}#foe{top:200px!important;width:60vw}#quest{width:132px}#pets{left:5px;top:calc(16px + var(--hudw)*333/800)}#toast{top:30%}
