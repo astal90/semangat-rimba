@@ -109,9 +109,10 @@ const KRT=[[108,74,'Muka'],[183,68,'Baju','baju'],[253,67,'Hiasan kepala'],[322,
 function krIsi(){const lagi=()=>{save();karakterUI()},beli=(v,f)=>[nombor(v.c)+' emas',()=>{if(P.gold<v.c||P.lv<v.lv)return;P.gold-=v.c;f();lagi()},P.gold<v.c||P.lv<v.lv];
  if(krT==='baju')return Object.entries(BAJU).map(([id,[n,c,lv,d]])=>{const v={id,k:'b:'+id,n,c,lv,ada:P.bajus.includes(id),pakai:P.baju===id,b:[d]};if(!v.ada)v.b.push(c?(lv>1?'Perlu level '+lv:''):'Hadiah menewaskan Raja Akar');v.a=v.ada?[[v.pakai?'Dipakai':'Pakai',()=>{P.baju=id;lagi()},v.pakai]]:c?[beli(v,()=>{P.bajus.push(id);P.baju=id})]:[];return v});
  if(krT==='mount')return Object.entries(MT).map(([id,[n,c,lv,sp]])=>{const v={id,k:'m:'+id,n,c,lv,ada:P.mounts.includes(id),pakai:P.mount===id,b:['Kelajuan +'+Math.round(sp*100-100)+'%']},pilih=()=>{P.mount=id;skillbar()};if(!v.ada)v.b.push(c?'Perlu level '+lv:id==='harimau'?'Hadiah percuma daripada Tok Meranti':'Hadiah menewaskan Raja Akar');v.a=v.ada?[[v.pakai?'Dipilih':'Pilih',()=>{pilih();lagi()},v.pakai]]:c?[beli(v,()=>{P.mounts.push(id);pilih()})]:[];return v});
+ if(krT==='pet')return Object.entries(KUTIP).map(([id,q])=>{const on=P.kutip===id;return{id,k:'p:'+id+':1',n:q.n,ada:1,pakai:on,b:[q.d+'.','Barang pemain lain tak dikutip sebelum masanya. Peralatan ditinggalkan kalau beg penuh.'],a:[[on?'Simpan':'Summon',()=>{P.kutip=on?'':id;lagi()}]]}});
  return[]}
 function karakterUI(t,baru){if(t)krT=t;if(baru){krPilih=null;krH=0}open='baju';
- const{d,di,btn,teks}=tetingkap('karakter','karakter',1448,1086),s=stats(),semua=krIsi(),isi=krMilik?semua.filter(v=>v.ada):semua,ms=Math.max(1,Math.ceil(isi.length/12)),v=semua.find(q=>q.id===krPilih)||semua.find(q=>q.pakai);krH=Math.min(krH,ms-1);
+ const{d,di,btn,teks}=tetingkap('karakter','karakter',1448,1086),s=stats(),semua=krIsi(),isi=krMilik?semua.filter(v=>v.ada):semua,ms=Math.max(1,Math.ceil(isi.length/12)),v=semua.find(q=>q.id===krPilih)||semua.find(q=>q.pakai)||(krT==='pet'?semua[0]:null);krH=Math.min(krH,ms-1);
  btn(1372,44,64,62,'Tutup',shut);
  // watak di tengah: tarik untuk pusing
  const c=di(uiEl('canvas','krw',d),236,150,556,800);c.width=556;c.height=800;const m=human(rupa(krT==='baju'&&v?v.id:P.baju,1));aHuman(m,.4,{w:P.eq.senjata?wp().k:0});let n=0;
@@ -127,8 +128,7 @@ function karakterUI(t,baru){if(t)krT=t;if(baru){krPilih=null;krH=0}open='baju';
  btn(1392,176,32,34,'Atas',()=>{krH=Math.max(0,krH-1);karakterUI()});btn(1392,594,32,34,'Bawah',()=>{krH=Math.min(ms-1,krH+1);karakterUI()});
  const k=di(uiEl('div','krb',d),930,680,470,330);
  if(v){uiEl('b','',k,v.n);for(const l of v.b)if(l)uiEl('small','',k,l);const a=uiEl('div','act',k);for(const[l,f,off,lain]of v.a){const b=uiEl('button',lain?'q':'',a,l);b.disabled=!!off;b.onclick=f}}
- if(krT==='pet'){uiEl('b','',k,'Pet kutip barang');uiEl('small','',k,'Ruang ini untuk pet yang mengutip barang. Pet lawan ada di bahagian atas skrin.')}
- uiEl('small','st',k,'Serangan '+Math.round(s.atk)+'  ·  Pertahanan '+Math.round(s.def)+'  ·  Darah '+Math.round(s.hp)+'  ·  Emas '+nombor(P.gold))}
+uiEl('small','st',k,'Serangan '+Math.round(s.atk)+'  ·  Pertahanan '+Math.round(s.def)+'  ·  Darah '+Math.round(s.hp)+'  ·  Emas '+nombor(P.gold))}
 // ---------- Kedai ----------
 let kdT=3,kdS=0,kdP=0;
 function barangKedai(){const W3=(w,n,d,c,k,lv)=>({k:'w:'+k,n,d,c,lv,f:()=>take({slot:'senjata',w,r:2,lv:P.lv,p:0}),beg:1});
