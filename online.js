@@ -293,7 +293,7 @@
       for (let i = 0; i + 1 < (p.p || []).length; i += 2) pts.push({ x: p.p[i], y: p.p[i + 1] });
       if (Math.hypot(p.x - P.x, p.y - P.y) > 3 || !pts.length) { if (!pts.length && Math.hypot(p.x - P.x, p.y - P.y) < 3) pts.push({ x: p.x, y: p.y }); else { P.x = p.x; P.y = p.y; } }
       P.path = pts; P.jmp = null;
-      P.ride = p.r ? 1 : 0; if (p.r) P.mount = p.r;
+      P.ride = MT[p.r] ? 1 : 0; if (P.ride) P.mount = p.r;
       if (p.d && !P.dead) { P.dead = 1; P.deadT = 0; } else if (!p.d && P.dead) { P.dead = 0; deadUI && deadUI(0); }
       if (p.lv) { P.lv = p.lv; P.xp = p.xp; P.gold = p.gold; P.hp = p.hp; P.mp = p.mp; }
     } else if (p.ev === 'a') { P.an = 1; P.aim = { x: p.x, y: p.y }; pukulJauh(P, p); }
@@ -356,8 +356,10 @@
   function meta() {
     return {
       n: ONL.w.nama, lv: P.lv, c: P.cls, o: look(), pv: ONL.pvp ? 1 : 0,
-      pt: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d)]),
-      mg: P.merge ? P.merge.d.k : '', kp: KUTIP[P.kutip] && !P.dead ? P.kutip : ''
+      // Kunci lama (pt, mg, kp) dihantar kosong supaya versi lama yang masih terbuka tak cuba melukis model yang ia tak kenal.
+      pt: [], mg: '', kp: '',
+      pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u]),
+      gb: P.merge ? P.merge.d.u : '', pk: KUTIP[P.kutip] && !P.dead ? P.kutip : ''
     };
   }
 
@@ -374,7 +376,7 @@
         const m = st[k][st[k].length - 1]; if (!m) continue;
         ada.add(k); let q = ONL.rem.get(k);
         if (!q) { q = { rp: k, k: 'pemain', x: m.x || 23.5, y: m.y || 24.5, path: [], spd: 3.5, h: 100, hp: 100, max: 100, an: 0, t: Math.random() * 9, ride: '', dead: 0 }; ONL.rem.set(k, q); }
-        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = m.pt || []; q.mg = m.mg || ''; q.kp = m.kp || '';
+        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = (m.pr || []).filter(v => PET[v[0]]); q.mg = m.gb || ''; q.kp = m.pk || '';
       }
       for (const [k, q] of ONL.rem) if (!ada.has(k)) { buang(q); ONL.rem.delete(k); }
       bilangan();
@@ -534,17 +536,17 @@
     }
   };
 
-  // Pet yang mengikut pemain lain: pet lawan (paling banyak dua) dan pet kutip barang.
+  // Pet yang mengikut pemain lain: pet lawan (paling banyak tiga) dan pet kutip barang.
   function lukisPet(q, dt) {
     const want = q.r && q.r.o.visible && !q.dead ? (q.pt || []) : [];
     q.pf = q.pf || [];
     q.pf.length = Math.min(q.pf.length, want.length);
-    want.forEach(([k, st], i) => {
+    want.forEach(([k, st, u], i) => {
       let f = q.pf[i];
       if (!f || f.k !== k) f = q.pf[i] = { k, x: q.x - .7, y: q.y + .5, t: Math.random() * 5, mv: 0 };
-      ikut(f, q, i === 0 ? -.8 : .8, .7, dt);
-      const r = rig('j' + k + st, f, () => petTo(k, st));
-      place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(.95 + st * .14); aAnimal(r, f.t, f.mv, 0);
+      ikut(f, q, [-.8, .8, 0][i % 3], i > 1 ? 1.4 : .7, dt);
+      const r = rig('j' + k + st + u, f, () => animal(k, st, u));
+      place(r, f.x, f.y, 0, 0, dt); aAnimal(r, f.t, f.mv, 0);
     });
     if (q.kp && KUTIP[q.kp] && q.r && q.r.o.visible && !q.dead) {
       const f = q.kpf && q.kpf.k === q.kp ? q.kpf : (q.kpf = { k: q.kp, x: q.x + .6, y: q.y + .6, t: 0, mv: 0 });
@@ -573,7 +575,7 @@
     const face = q.an > 0 && q.aim ? q.aim : 0, J = q.jmp, up = J ? Math.sin(Math.PI * Math.min(1, J.t / J.l)) * J.h / 52 : 0;
     if (q.ride && MT[q.ride]) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
-      RIDE_LEG = q.ride === 'harimau' ? [.46, -.78, .3, .1] : [.52, -1.22, 1.3, 0];
+      RIDE_LEG = [.46, -.78, .3, .1];
       const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(1.12);
       place(m, q.x, q.y, 0, 0, dt, 10); aAnimal(m, q.t, q.mv);
       place(r, q.x, q.y, mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0), 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
