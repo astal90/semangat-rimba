@@ -577,9 +577,9 @@
     if (q.ride && MT[q.ride]) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
       RIDE_LEG = [.46, -.78, .3, .1];
-      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(1.12);
+      const mt = MT[q.ride], m = q.m; m.o.visible = true; m.o.scale.setScalar(1.12 * BW);
       place(m, q.x, q.y, 0, 0, dt, 10); aAnimal(m, q.t, q.mv);
-      place(r, q.x, q.y, mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0), 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
+      place(r, q.x, q.y, (mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0)) * BW, 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
     } else {
       if (q.m) q.m.o.visible = false;
       place(r, q.x, q.y, up, face, dt, 18);
@@ -589,7 +589,7 @@
     r.o.rotation.order = 'YXZ';
     const k = q.dead && !(r.hero && r.hero.FA) ? Math.min(1, (q.deadT || 0) / .6) : 0;
     r.o.rotation.x = -1.5 * k * k; r.o.position.y += k * .16;
-    r.o.scale.setScalar(q.mg ? 1.22 : 1.06);
+    r.o.scale.setScalar(saizWatak(q.o, q.mg));
     sayap(r, q.dead ? '' : q.mg);
   }
 
@@ -631,7 +631,7 @@
     for (const q of ONL.rem.values()) {
       if (!q.r || !q.r.o.visible) continue;
       for (const f of q.pf || []) tagPet(f.x, f.y, f.k, f.st, f.u, f.n, f.s);
-      const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : 2.05), q.y);
+      const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : TG + .2) * BW * (q.mg ? 1.1 : 1), q.y);
       if (!a[2]) continue;
       const lawan = pvpOk(q);
       tag(a[0], a[1], q.n + ' Lv' + q.lv + (q.pv ? ' ⚔' : ''), q.dead ? '#b9a8c0' : lawan ? '#ff8a7a' : '#9fe0ff', 14);

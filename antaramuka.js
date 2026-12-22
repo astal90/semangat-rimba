@@ -82,6 +82,9 @@ function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=f
  baris('Bunyi','Kesan bunyi dalam game',muted?'Mati':'Hidup',()=>{$('bSnd').click();tetapanUI()});
  baris('Kualiti grafik','Pilih Rendah kalau game terasa berat',$('bGfx').dataset.l==='Grafik'?'Auto':$('bGfx').dataset.l||'Auto',()=>{$('bGfx').click();tetapanUI()});
  baris('Akaun','Simpan permainan, kemudian kembali ke skrin pilih watak','Tukar watak',()=>tukarWatak())}
+// ---------- Cari jalan: senarai tempat dalam peta semasa ----------
+function cariUI(){open='cari';const p=$('panel');p.className='cari';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Cari jalan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;uiEl('small','map',p,W.d.n);
+ const L=tempatPeta();for(const[k,t]of[['npc','Orang'],['raksasa','Kawasan raksasa'],['pintu','Pintu ke peta lain']]){const q=L.filter(a=>a.k===k);if(!q.length)continue;uiEl('h3','',p,t);const g=uiEl('div','snr',p);for(const a of q){const b=uiEl('button','q '+k,g);uiEl('span','',b,a.n);if(a.lv>1||k==='raksasa')uiEl('small','',b,'Lv'+a.lv);b.onclick=()=>{shut();pergi(a);toast('Berjalan ke '+a.n)}}}}
 // ---------- Peta mini bulat, berpusat pada pemain ----------
 let petaZ=2.4;const petaK=240/(N*TW);
 $('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
