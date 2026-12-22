@@ -517,10 +517,10 @@
     const siarB = mk('button', 'siar', sem, 'Siar ' + SIAR_HARGA); siarB.type = 'button'; siarB.title = 'Siarkan kepada semua pemain dalam dunia (' + SIAR_HARGA + ' emas)';
     siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Tulis mesej dahulu'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
-    const sb1 = mk('button', '', atas, 'Sembang'); sb1.onclick = () => bukaSembang(!onl.classList.contains('buka'));
+    $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
     pvpB = $('mod'); pvpB.title = 'Mod serangan: AMAN (tak bertarung dengan pemain) atau PK (boleh bertarung dengan pemain lain yang juga mod PK, di luar kampung)';
     pvpB.onclick = () => { ONL.pvp = !ONL.pvp; pvpB.classList.toggle('pk', ONL.pvp); pvpB.textContent = ONL.pvp ? 'PK' : 'AMAN'; toast(ONL.pvp ? 'Mod PK. Kampung tetap kawasan selamat.' : 'Mod Aman.'); if (!ONL.pvp && P.target && P.target.rp) P.target = null; S.metaT = 0; };
-    const tk = mk('button', '', atas, 'Tukar watak'); tk.onclick = async () => { save(); await simpanAwan(true); location.reload(); };
+    $('bAkaun').onclick = async () => { save(); await simpanAwan(true); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {
       e.preventDefault(); const t = inp.value.trim().slice(0, 120); if (!t) { bukaSembang(false); return; }
