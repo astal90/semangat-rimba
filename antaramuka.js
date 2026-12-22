@@ -140,6 +140,16 @@ function karakterUI(t,baru){if(t)krT=t;if(baru){krPilih=null;krH=0}open='baju';
  const k=di(uiEl('div','krb',d),930,680,470,330);
  if(v){uiEl('b','',k,v.n);for(const l of v.b)if(l)uiEl('small','',k,l);const a=uiEl('div','act',k);for(const[l,f,off,lain]of v.a){const b=uiEl('button',lain?'q':'',a,l);b.disabled=!!off;b.onclick=f}}
 uiEl('small','st',k,'Serangan '+Math.round(s.atk)+'  ·  Pertahanan '+Math.round(s.def)+'  ·  Darah '+Math.round(s.hp)+'  ·  Emas '+nombor(P.gold))}
+// ---------- Skill (bingkai buku skill) ----------
+// Kedudukan enam baris dalam ui/skill-buku.webp: [atas, tinggi]
+const SKB=[[346,141],[502,143],[660,142],[818,134],[966,134],[1115,134]];let skH=0;
+function skillTerang(s,i){const o=s[5],q=skm(i),pc=v=>Math.round(v*100)+'%',b=o.stun?', monster kaku '+o.stun+' saat':'';return{aoe:()=>'Serang semua monster di sekeliling, kuasa '+pc(o.m*q)+b,proj:()=>'Tembakan ke arah sasaran, kuasa '+pc(o.m*q)+b,rain:()=>o.n+' serangan berturut-turut, kuasa '+pc(o.m*q)+' setiap satu',heal:()=>'Pulih '+pc(o.m*q)+' darah',buff:()=>[['atk','Serangan'],['def','Pertahanan'],['spd','Kelajuan']].filter(k=>o[k[0]]).map(k=>k[1]+' +'+pc(o[k[0]]-1)).join(', ')+' selama '+Math.round(o.t*q)+' saat'}[s[4]]()}
+function skillUI(){open='skill';const{btn,teks}=tetingkap('skillw','skill-buku',1024,1446),sk=CLS[P.cls].sk,ms=Math.max(1,Math.ceil(sk.length/6));skH=Math.min(skH,ms-1);
+ btn(826,48,68,68,'Bantuan',()=>butir('skill','Skill '+CLS[P.cls].n,'',['Skill naik tahap apabila digunakan, sampai tahap 10.','Setiap tahap menambah kesan sebanyak 12%.','Tekan satu skill untuk lihat butiran, guna atau pilih. Di PC, klik kanan melancarkan skill yang dipilih.'],[]));btn(918,48,68,68,'Tutup',shut);
+ for(const[n,x,y,w]of[['Combo',386,161,256],['Social',663,161,246],['Ability',114,241,251],['Special',387,241,258]])btn(x,y,w,62,n,belum);
+ sk.slice(skH*6,skH*6+6).forEach((s,j)=>{const i=skH*6+j,q=P.sk[i],[y,h]=SKB[j],kunci=P.lv<s[1],b=btn(94,y,646,h,s[0],()=>butir('i'+i,s[0],'',[kunci?'Dibuka pada level '+s[1]:'Tahap '+q.lv+(q.lv>9?' (maksimum)':', EXP '+q.xp+' / '+skn(q.lv)),skillTerang(s,i),'Tenaga '+s[2]+', rehat '+s[3]+' saat'],[['Guna',()=>{shut();BTN[i].f()},kunci],['Pilih',()=>{choose(i);skillUI()},kunci||sel===i,1]]),'skb'+(kunci?' kc':'')+(sel===i&&!kunci?' on':''));
+  const c=uiEl('canvas','',b);c.width=c.height=112;icon(c.getContext('2d'),i);uiEl('b','',b,s[0]);uiEl('span','f',b,'F'+(i+1));const t=uiEl('div','t',b),v=(l,n)=>{uiEl('i','',t,l);uiEl('span','',t,n)};if(kunci)uiEl('span','',t,'Dibuka pada level '+s[1]);else{v('Tahap:',q.lv);v('EXP:',q.lv>9?'Maks':q.xp+'/'+skn(q.lv));const x=uiEl('u','',b);x.style.width=(q.lv>9?1:q.xp/skn(q.lv))*66+'%'}});
+ btn(860,504,70,54,'Atas',()=>{skH=Math.max(0,skH-1);skillUI()});btn(860,1094,70,54,'Bawah',()=>{skH=Math.min(ms-1,skH+1);skillUI()});teks(846,1168,98,52,skH+1+'/'+ms,'hlm')}
 // ---------- Kedai ----------
 let kdT=3,kdS=0,kdP=0;
 function barangKedai(){const W3=(w,n,d,c,k,lv)=>({k:'w:'+k,n,d,c,lv,f:()=>take({slot:'senjata',w,r:2,lv:P.lv,p:0}),beg:1});
@@ -160,4 +170,4 @@ function kedaiUI(){const{btn,teks}=tetingkap('kedai','kedai',1522,1033),br=baran
  btn(836,828,46,48,'Halaman sebelum',()=>{kdP=Math.max(0,kdP-1);kedaiUI()});btn(995,828,46,48,'Halaman seterusnya',()=>{kdP=Math.min(ms-1,kdP+1);kedaiUI()});
  (P.rek||[]).forEach((v,i)=>{const b=btn(77+i*68,825,63,63,v.n,()=>toast('Pembelian: '+v.n),'sl'),c=uiEl('canvas','',b);c.width=c.height=96;ikonKe(c,v.k)});
  teks(524,918,178,40,nombor(P.gold),'nil');teks(803,918,190,40,'0','nil');teks(1124,918,230,40,'0','nil');btn(158,916,177,52,'Tambah Nilai',belum)}
-for(const n of['pet','pet-unsur','beg','kedai','kotak','tab-merah','karakter'])new Image().src='ui/'+n+'.webp';
+for(const n of['pet','pet-unsur','skill-buku','beg','kedai','kotak','tab-merah','karakter'])new Image().src='ui/'+n+'.webp';
