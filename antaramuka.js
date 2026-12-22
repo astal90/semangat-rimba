@@ -1,0 +1,99 @@
+// Antara muka: bar skill, bingkai status, kotak kesan, peta mini, beg dan kedai.
+// Susun atur ikut gambar dalam ui/. Kedudukan ditulis dalam piksel gambar asal.
+const uiEl=(t,c,o,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;if(o)o.append(e);return e};
+const nombor=v=>Math.floor(v).toLocaleString('ms-MY');
+// ---------- Ikon ----------
+function lukis(k){const c=document.createElement('canvas');c.width=c.height=112;const g=c.getContext('2d'),G='#ffe3a0',D='#8a5a1c';g.scale(2,2);g.translate(28,26);
+ if(k==='auto'){L(g,'M-13-3A13 13 0 0 1 11-7M13 3A13 13 0 0 1-11 7',G,4);S(g,'M6-13L15-6 5-2ZM-6 13L-15 6-5 2Z',G)}
+ if(k==='beg'){L(g,'M-6-10C-6-19 6-19 6-10',G,3.4);S(g,'M-14-10H14L17 12Q17 16 13 16H-13Q-17 16-17 12Z','#b9762c');S(g,'M-14-10H14L15 1Q0 8-15 1Z',G);S(g,'M-3 0H3V8H-3Z',D)}
+ if(k==='baju')S(g,'M-7-15Q0-9 7-15L18-8 13 1 9-2V16H-9V-2L-13 1-18-8Z',G);
+ if(k==='naik'){S(g,'M-13-16C-20 4-10 16 0 16 10 16 20 4 13-16L6-16C10 0 6 8 0 8-6 8-10 0-6-16Z',G)}
+ if(k==='pet'){E(g,0,7,9,7.5,G);for(const[x,y]of[[-12,-2],[-5,-10],[5,-10],[12,-2]])E(g,x,y,3.8,5,G)}
+ if(k==='skill'){S(g,'M-17-13Q-8-16 0-10 8-16 17-13V12Q8 9 0 14-8 9-17 12Z',G);ln(g,0,-9,0,12,D,2);for(const y of[-6,0,6]){ln(g,-12,y,-5,y+1,D,1.6);ln(g,12,y,5,y+1,D,1.6)}}
+ if(k==='bunyi'||k==='senyap'){S(g,'M-16-5H-9L0-13V13L-9 5H-16Z',G);k==='bunyi'?L(g,'M5-6Q9 0 5 6M10-11Q17 0 10 11',G,3):L(g,'M6-6L16 6M16-6L6 6','#ff8d7a',3.4)}
+ if(k==='grafik'){for(const[x,y]of[[-11,5],[0,-6],[11,2]]){ln(g,x,-14,x,14,D,3.4);E(g,x,y,4.6,4.6,G)}}
+ if(k==='pulang'){S(g,'M0-16L18 0H12V15H-12V0H-18Z',G);S(g,'M-4 15V5H4V15Z',D)}
+ if(k==='lompat'){S(g,'M0-16L13-2H5V7H-5V-2H-13Z',G);L(g,'M-11 14Q0 9 11 14',G,3)}
+ if(k==='restu'){for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);S(g,'M0-20C5-12 4-8 0-6-4-8-5-12 0-20Z',i%2?'#ffb84a':'#fff2b8');g.restore()}E(g,0,0,7,7,'#fff8dc');E(g,0,0,4,4,'#ffcf5a')}
+ if(k==='azimat'){L(g,'M-13-16Q0 6 13-16',G,2.4);S(g,'M0-4L10 6 0 19-10 6Z','#4fc8d8');S(g,'M0-4L10 6H-10Z','#b8f4fa')}
+ if(k==='zirah'){S(g,'M-8-15Q0-9 8-15L18-9 15 2 10 0 9 16Q0 20-9 16L-10 0-15 2-18-9Z','#9fb2bd');S(g,'M-6-4Q0-1 6-4L5 8Q0 11-5 8Z','#e4edf2');L(g,'M-9 12Q0 16 9 12','#f0c060',3)}
+ if(k==='misteri'){S(g,'M-15-4H15V15H-15Z','#a5404e');S(g,'M-17-10H17V-3H-17Z','#d4606c');S(g,'M-3-10H3V15H-3Z',G);L(g,'M0-10C-12-22-14-8 0-10 14-8 12-22 0-10',G,3)}
+ return c}
+const ikonC={};
+function salin(c,src){const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height)}
+// Lukis model 3D (senjata, tunggangan) sekali, simpan, dan ulang jika teksturnya belum sampai
+function ikon3d(c,key,bina){if(ikonC[key]){salin(c,ikonC[key]);return}const q=document.createElement('canvas');q.width=q.height=160;let n=0;
+ const cuba=()=>{const{r,o,tex}=bina(),ok=!tex||tex.image?.complete!==false&&tex.image;q.getContext('2d').clearRect(0,0,160,160);portrait(q,r,o);salin(c,q);if(ok)ikonC[key]=q;else if(n++<40)setTimeout(cuba,150)};cuba()}
+function ikonSenjata(c,k){ikon3d(c,'w'+k,()=>{const m=wpnMesh(k)||R('ikon-'+k,()=>({w:['',0,0,0,WEAP[k]()]})).o,a=new T3.Group(),b=new T3.Group();m.rotation.set(0,k==='kipas'||k==='kapak'?0:.5,0);b.add(m);b.updateMatrixWorld(true);const x=new T3.Box3().setFromObject(b),s=x.getSize(new T3.Vector3()),t=x.getCenter(new T3.Vector3());m.position.sub(t);b.rotation.z=-Math.PI/4;a.add(b);return{r:{o:a},o:{y:0,d:Math.max(s.y,s.x)*2.25,yaw:0},tex:m.material?.map}})}
+// kunci ikon: 'i4' ikon skill/alat, 'w:besi' senjata, 'm:rusa' tunggangan, selain itu lukis()
+function ikonKe(c,k){if(k[0]==='w'&&k[1]===':')ikonSenjata(c,k.slice(2));else if(k[0]==='m'&&k[1]===':')ikon3d(c,k,()=>{const an=animal(k.slice(2),1);aAnimal(an,.4,0);return{r:an,o:{y:.8,d:6.6,yaw:1},tex:null}});else if(/^i\d+$/.test(k)){const q=document.createElement('canvas');q.width=q.height=112;icon(q.getContext('2d'),+k.slice(1),1);salin(c,q)}else salin(c,ikonC[k]||=lukis(k))}
+const kunciItem=i=>i.slot==='senjata'?'w:'+WP[P.cls][i.w||0][1]:i.slot==='baju'?'zirah':'azimat';
+// ---------- Bar skill ----------
+const BLT=[218,331,446,564,679,798,1351,1466,1582,1697,1811,1928],PTK=[798,885,971,1057,1143,1229,1316,1402];
+function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j])/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
+const TEMPAT=[0,1,2,3,12,11,6,4,7,8];
+for(const[id,j,k,l]of[['bJump',5,'lompat','Lompat'],['bAuto',9,'auto','Auto'],['bHome',10,'pulang','Pulang'],['bBag',13,'beg','Beg'],['bWear',14,'baju','Baju'],['bMount',15,'naik','Haiwan'],['bPet',16,'pet','Pet'],['bSkill',17,'skill','Skill'],['bSnd',18,'bunyi','Bunyi'],['bGfx',19,'grafik','Grafik']]){const e=$(id),c=uiEl('canvas','',e);c.width=c.height=112;salin(c,lukis(k));uiEl('span','l',e,e.dataset.l||l);letak(e,j)}
+$('bWear').onclick=()=>panel('baju');$('bMount').onclick=()=>panel('naik');
+$('bSnd').onclick=()=>{muted=!muted;const e=$('bSnd');salin(e.children[0],lukis(muted?'senyap':'bunyi'));e.children[1].textContent=muted?'Senyap':'Bunyi'};
+function skillbar(){const b=$('slots');b.innerHTML='';BTN.length=0;const names=[...CLS[P.cls].sk.map(s=>s[0]),'Ubat','Jinak semangat','Gabung','Serang','Tunggang','Tukar senjata'],key=['F1','F2','F3','F4','Q','E','R','F','T','X'],f=[0,1,2,3].map(i=>()=>{if(choose(i))skill(i)}).concat(potion,tame,merge,strike,ride,swap);
+ names.forEach((n,i)=>{const e=uiEl('button','',b);e.title=n+' ('+key[i]+')';e.setAttribute('aria-label',n);const c=uiEl('canvas','',e);c.width=c.height=112;const w=uiEl('span','cdw',e),cd=uiEl('span','cd',w);uiEl('span','k',e,key[i]);const t=uiEl('span','n',e);e.onclick=()=>{f[i]();e.blur()};letak(e,TEMPAT[i]);icon(c.getContext('2d'),i);BTN.push({e,cd,t,f:f[i]})});choose(Math.min(sel,[3,2,1,0].find(i=>P.lv>=CLS[P.cls].sk[i][1])))}
+// ---------- Kotak kesan di bawah bingkai: satu kotak bagi setiap kesan yang sedang ada ----------
+function kesan(){const r=[];
+ if(P.buff)r.push(['gagah','i'+Math.max(0,CLS[P.cls].sk.findIndex(s=>s[4]==='buff')),Math.ceil(P.buffT)+'s','Gagah: kuasa skill sedang aktif']);
+ if(P.merge)r.push(['gabung','i6',Math.ceil(P.merge.t)+'s','Gabung: anda sedang bergabung dengan semangat']);
+ if(P.it.restu>0)r.push(['restu','restu','×'+P.it.restu,'Restu: boleh hidup semula di tempat gugur']);
+ return r}
+function lukisKesan(){const b=$('status'),r=kesan(),k=r.map(v=>v[0]+v[1]).join();if(b.dataset.k!==k){b.dataset.k=k;b.textContent='';for(const v of r){const e=uiEl('button','',b);e.title=v[3];e.setAttribute('aria-label',v[3]);const c=uiEl('canvas','',e);c.width=c.height=96;ikonKe(c,v[1]);uiEl('span','',e);e.onclick=()=>toast(v[3])}}r.forEach((v,i)=>{const s=b.children[i].lastChild;if(s.textContent!==v[2])s.textContent=v[2]})}
+// ---------- Peta mini bulat, berpusat pada pemain ----------
+let petaZ=2.4;const petaK=240/(N*TW);
+$('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
+function petaXY(x,y){const f=(x,y)=>{const[a,b]=iso(x,y);return[(a+W.OX)*petaK,12+b*petaK]},[a,b]=f(x,y),[c,d]=f(P.x,P.y);return[(a-c)*petaZ+120,(b-d)*petaZ+120]}
+function petaTitik(x,y,c,r){const[a,b]=petaXY(x,y);if(Math.hypot(a-120,b-120)<124)E($('mini').getContext('2d'),a,b,r,r,c)}
+function peta(){const g=$('mini').getContext('2d'),[a,b]=iso(P.x,P.y);g.clearRect(0,0,240,240);g.drawImage(W.mi,120-(a+W.OX)*petaK*petaZ,120-(12+b*petaK)*petaZ,240*petaZ,144*petaZ);
+ for(const p of W.d.ports)petaTitik(p[0],p[1],'#7af0dc',8);for(const q of W.d.npcs)petaTitik(q[2],q[3],'#ffd45e',6.5);for(const q of mobs)petaTitik(q.x,q.y,q.pet?'#a6f2d8':'#ff6a5a',q.k==='raja'?10:5);petaTitik(P.x,P.y,'#1a1018',9);petaTitik(P.x,P.y,'#fff',6.5)}
+// ---------- Kemas kini bingkai ----------
+function hud(){const s=stats(),w=(i,v)=>$(i).style.width=Math.max(0,Math.min(100,v*100))+'%',x=P.xp/need(P.lv);$('mname').textContent=CLS[P.cls].n;$('lvn').textContent=P.lv;w('hp',P.hp/s.hp);w('mp',P.mp/s.mp);w('xp',x);$('xpt').textContent='EXP '+(x*100).toFixed(1)+'%';$('hpt').textContent=Math.ceil(P.hp)+' / '+Math.round(s.hp);$('mpt').textContent=Math.floor(P.mp)+' / '+Math.round(s.mp);
+ BTN.forEach(({e,cd,t},i)=>{let q=0,n='';if(i<4){const k=CLS[P.cls].sk[i];q=P.lv<k[1]?1:P.cds[i]/k[3];n=P.lv<k[1]?'Lv'+k[1]:P.cds[i]>0?Math.ceil(P.cds[i]):'★'+P.sk[i].lv}else if(i===4){q=P.pcd/4;n=P.it.pot}else if(i===5)n=P.it.net;else if(i===8)e.classList.toggle('sel',!!P.ride);else if(i===6){q=P.merge?0:P.mcd/45;n=P.merge?Math.ceil(P.merge.t):P.mcd>0?Math.ceil(P.mcd):''}cd.style.height=q*100+'%';t.textContent=n});
+ const m=P.target;$('foe').textContent=m?m.n+' '+Math.max(0,m.hp)+' / '+m.max:'';lukisKesan();peta()}
+// ---------- Tetingkap bergambar (beg dan kedai) ----------
+const belum=()=>toast('Bahagian ini belum dibuka');
+function tetingkap(cls,img,W0,H0){const p=$('panel');p.hidden=false;p.className='win '+cls;p.textContent='';const d=uiEl('div','dlm',p);d.style.backgroundImage='url(ui/'+img+'.webp)';
+ const di=(e,x,y,w,h)=>{e.style.cssText+=`;left:${x/W0*100}%;top:${y/H0*100}%;width:${w/W0*100}%;height:${h/H0*100}%`;return e};
+ return{d,di,btn:(x,y,w,h,label,f,c='')=>{const b=di(uiEl('button',c,d),x,y,w,h);b.title=label;b.setAttribute('aria-label',label);b.onclick=f;return b},teks:(x,y,w,h,s,c)=>di(uiEl('div',c,d,s),x,y,w,h)}}
+// Kad butiran: ikon, nama, keterangan dan butang tindakan
+function butir(ikon,nama,warna,baris,aksi){$('butir')?.remove();const t0=performance.now(),b=uiEl('div','',$('panel').firstChild);b.id='butir';b.setAttribute('role','dialog');const h=uiEl('div','hd',b),c=uiEl('canvas','',h);c.width=c.height=128;ikonKe(c,ikon);const q=uiEl('div','',h),n=uiEl('b','',q,nama);n.style.color=warna||'var(--gold)';for(const s of baris)if(s)uiEl('small','',q,s);
+ const a=uiEl('div','act',b);for(const[s,f,off,lain]of aksi){const e=uiEl('button',lain?'q':'',a,s);e.disabled=!!off;e.onclick=()=>{if(performance.now()-t0>250)f()}}const x=uiEl('button','q',a,'Tutup');x.onclick=()=>b.remove()}
+const BENDA=[['pot','i4','Ubat merah','Pulih 40% darah dan tenaga'],['net','i5','Tali semangat','Untuk menjinakkan semangat liar'],['restu','restu','Restu','Hidup semula di tempat anda gugur']];
+function begUI(){const{btn,teks}=tetingkap('beg','beg',1536,1024),s=stats(),isi=[],lagi=()=>{save();begUI()},buang=i=>P.bag.splice(P.bag.indexOf(i),1);
+ const tambah=(i,tanda,aksi)=>{const e=P.eq[i.slot],df=itemVal(i)-(e&&!tanda?itemVal(e):0);isi.push({k:kunciItem(i),nama:itemName(i),w:RAR[i.r][1],e:tanda,n:i.p?'+'+i.p:'',b:[SLOT[i.slot][0]+(tanda?', '+tanda.toLowerCase():''),itemStat(i)+(!tanda&&e?(df>0?' (lebih baik +'+df+')':''):''),i.slot==='senjata'?WP[P.cls][i.w||0][5]:''],a:aksi})};
+ for(const t in SLOT)if(P.eq[t])tambah(P.eq[t],'Dipakai',[]);
+ if(P.eq2)tambah(P.eq2,'Kedua',[['Tukar senjata',()=>{swap();lagi()}]]);
+ for(const[id,k,n,d]of BENDA){const v=P.it[id]||0;if(v>0)isi.push({k,nama:n,n:v,b:[d,'Bilangan: '+v],a:id==='pot'?[['Guna',()=>{potion();lagi()}]]:[]})}
+ const murah=P.bag.filter(i=>i.r<2);
+ for(const i of P.bag)tambah(i,'',[['Pakai',()=>{const e=P.eq[i.slot];buang(i);if(e)P.bag.push(e);P.eq[i.slot]=i;lagi()}],...(i.slot==='senjata'?[['Jadikan kedua',()=>{buang(i);if(P.eq2)P.bag.push(P.eq2);P.eq2=i;lagi()},0,1]]:[]),['Jual '+nombor(itemVal(i)*3)+' emas',()=>{buang(i);P.gold+=itemVal(i)*3;lagi()},0,1],...(i.r<2&&murah.length>1?[['Jual semua Biasa dan Halus ('+murah.length+')',()=>{for(const m of murah)P.gold+=itemVal(m)*3;P.bag=P.bag.filter(m=>m.r>1);lagi()},0,1]]:[])]);
+ for(let j=0;j<40;j++){const v=isi[j],x=78+(j%10)*139.1,y=158+(j/10|0)*130.7;if(!v)continue;const b=btn(x,y,129,122,v.nama,()=>butir(v.k,v.nama,v.w,v.b,v.a),'sl ada');if(v.w)b.style.setProperty('--r',v.w+'88');const c=uiEl('canvas','',b);c.width=c.height=128;ikonKe(c,v.k);if(v.n)uiEl('span','n',b,v.n);if(v.e)uiEl('span','e',b,v.e)}
+ teks(410,711,250,60,nombor(P.gold),'nil');teks(410,810,250,61,'0','nil');teks(958,711,258,60,'0','nil');
+ btn(1288,43,85,82,'Bantuan',()=>butir('beg','Maklumat watak','',['Serangan '+Math.round(s.atk)+', pertahanan '+Math.round(s.def)+', darah '+Math.round(s.hp),'Peralatan dalam beg: '+P.bag.length+' daripada 30','Tekan barang untuk pakai, guna atau jual.'],[]));
+ btn(1393,43,85,82,'Tutup',shut);
+ btn(1257,707,196,68,'Susun',()=>{const u=Object.keys(SLOT);P.bag.sort((a,b)=>u.indexOf(a.slot)-u.indexOf(b.slot)||b.r-a.r||itemVal(b)-itemVal(a));lagi();beep(700,.12,'sine',.04,900)});
+ btn(962,790,227,92,'Pertukaran',belum);btn(1222,790,230,92,'Tambah Nilai',belum)}
+// ---------- Kedai ----------
+let kdT=3,kdS=0,kdP=0;
+function barangKedai(){const W3=(w,n,d,c,k,lv)=>({k:'w:'+k,n,d,c,lv,f:()=>take({slot:'senjata',w,r:2,lv:P.lv,p:0}),beg:1});
+ if(kdT===3)return[{k:'i4',n:'Ubat merah',d:'Pulih 40% darah dan tenaga',c:30,f:()=>P.it.pot++},{k:'i4',n:'Lima ubat merah',d:'Lebih jimat',c:130,f:()=>P.it.pot+=5},{k:'i5',n:'Tali semangat',d:'Untuk menjinakkan semangat liar',c:60,f:()=>P.it.net++},{k:'restu',n:'Restu',d:'Hidup semula di tempat anda gugur',c:150,f:()=>P.it.restu=(P.it.restu||0)+1},{k:'misteri',n:'Bungkusan misteri',d:'Satu peralatan rawak ikut level anda',c:220+P.lv*20,f:()=>loot(P.lv,0),beg:1},
+  ...(P.cls==='pendekar'?[W3(4,'Pedang Darah','Pedang berat yang tajam, khas untuk Pendekar',900,'darah',1),W3(5,'Pedang Petir','Bilah berkilat, untuk Pendekar level 10 ke atas',2500,'petir',10)]:P.cls==='pawang'?[W3(4,'Tongkat Ular','Tongkat bersemangat ular, khas untuk Pawang',900,'ular',1),W3(5,'Tongkat Bulan','Tongkat bercahaya, untuk Pawang level 10 ke atas',2500,'bulan',10)]:[])];
+ if(kdT===2&&kdS<2)return Object.entries(MT).filter(([,m])=>m[1]).map(([id,[n,c,lv,v]])=>({k:'m:'+id,n,d:'Tunggangan, kelajuan +'+Math.round(v*100-100)+'%',c,lv,ada:P.mounts.includes(id),f:()=>{P.mounts.push(id);P.mount=id;skillbar()}}));
+ return[]}
+function kedaiUI(){const{btn,teks}=tetingkap('kedai','kedai',1522,1033),br=barangKedai(),ms=Math.max(1,Math.ceil(br.length/15));kdP=Math.min(kdP,ms-1);
+ btn(1406,72,64,62,'Tutup',shut);
+ [['Pakej Promosi',459,150],['Baru Tiba',618,147],['Eudemon',775,147],['Item',931,146],['Mata Wang',1086,145]].forEach(([n,x,w],i)=>{const b=btn(x,113,w,41,n,()=>{kdT=i;kdS=kdP=0;kedaiUI()},'tab'+(i===kdT?' on':''));b.textContent=n;b.setAttribute('aria-pressed',i===kdT)});
+ [['Semua',469,150],['Tunggangan',623,156],['Tunggangan Terbang',784,198],['Astral',987,153],['Pahlawan',1144,153]].forEach(([n,x,w],i)=>btn(x,163,w,37,n,()=>{if(kdT!==2)kdT=2;kdS=i;kdP=0;kedaiUI()},'sub'+(kdT===2&&i===kdS?' on':'')));
+ br.slice(kdP*15,kdP*15+15).forEach((v,j)=>{const kurang=P.lv<(v.lv||1),b=btn(470+(j%3)*326.5,224+(j/3|0)*122,315,110,v.n,()=>{
+   const penuh=v.beg&&P.bag.length>=30;butir(v.k,v.n,'',[v.d,'Harga: '+nombor(v.c)+' emas. Emas anda: '+nombor(P.gold),v.ada?'Anda sudah ada tunggangan ini.':kurang?'Perlu level '+v.lv+'.':penuh?'Beg penuh. Kosongkan satu ruang dahulu.':P.gold<v.c?'Emas tak cukup.':''],[['Beli',()=>{if(P.gold<v.c)return;P.gold-=v.c;v.f();P.rek=[{k:v.k,n:v.n},...(P.rek||[])].slice(0,5);save();toast(v.n+' dibeli');beep(900,.15,'sine',.05,1300);kedaiUI()},v.ada||kurang||penuh||P.gold<v.c]])},'brg'+(v.ada||kurang||P.gold<v.c?' mhl':''));
+   const c=uiEl('canvas','',b);c.width=c.height=128;ikonKe(c,v.k);uiEl('b','',b,v.n);uiEl('small','',b,v.ada?'Dimiliki':kurang?'Level '+v.lv:nombor(v.c)+' emas')});
+ if(!br.length)teks(470,420,968,160,'Belum ada barang dalam bahagian ini','ksg');teks(190,238,205,88,'Belum ada tawaran','ksg');
+ teks(211,729,80,32,'1/1','hlm');teks(896,836,85,33,kdP+1+'/'+ms,'hlm');
+ btn(836,828,46,48,'Halaman sebelum',()=>{kdP=Math.max(0,kdP-1);kedaiUI()});btn(995,828,46,48,'Halaman seterusnya',()=>{kdP=Math.min(ms-1,kdP+1);kedaiUI()});
+ (P.rek||[]).forEach((v,i)=>{const b=btn(77+i*68,825,63,63,v.n,()=>toast('Pembelian: '+v.n),'sl'),c=uiEl('canvas','',b);c.width=c.height=96;ikonKe(c,v.k)});
+ teks(524,918,178,40,nombor(P.gold),'nil');teks(803,918,190,40,'0','nil');teks(1124,918,230,40,'0','nil');btn(158,916,177,52,'Tambah Nilai',belum)}
+for(const n of['beg','kedai','kotak','tab-merah'])new Image().src='ui/'+n+'.webp';

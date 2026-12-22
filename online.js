@@ -252,11 +252,7 @@
     _hud();
     if (!ONL.w) return;
     $('mname').textContent = ONL.w.nama;
-    const g = $('mini').getContext('2d');
-    for (const q of ONL.rem.values()) {
-      const [a, b] = iso(q.x, q.y), k = 240 / (N * TW);
-      E(g, (a + W.OX) * k, 12 + b * k, 5, 5, q.pv && ONL.pvp ? '#ff5a48' : '#6fc7ff');
-    }
+    for (const q of ONL.rem.values()) petaTitik(q.x, q.y, q.pv && ONL.pvp ? '#ff5a48' : '#6fc7ff', 6.5);
   };
 
   const _enter = enter;
