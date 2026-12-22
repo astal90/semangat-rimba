@@ -484,7 +484,7 @@
 
   const _update = update;
   update = function (dt) {
-    if (ONL.w && !ONL.aktif) { click = null; for (const k in keys) delete keys[k]; auto = false; P.target = null; P.talk = null; P.loot = null; goal = null; }
+    if (ONL.w && !ONL.aktif) { click = null; for (const k in keys) delete keys[k]; auto = false; P.target = null; P.talk = null; P.loot = null; goal = null; try { if (joy) { joy.on = false; joy.x = joy.y = 0; } } catch (e) {} }
     _update(dt);
     if (ONL.w) { if (ONL.aktif) tick(); gerakJauh(dt); }
   };
