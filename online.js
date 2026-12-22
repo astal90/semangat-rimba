@@ -358,7 +358,7 @@
       n: ONL.w.nama, lv: P.lv, c: P.cls, o: look(), pv: ONL.pvp ? 1 : 0,
       // Kunci lama (pt, mg, kp) dihantar kosong supaya versi lama yang masih terbuka tak cuba melukis model yang ia tak kenal.
       pt: [], mg: '', kp: '',
-      pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u]),
+      pr: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d), q.d.u, namaPet(q.d), bintang(q.d)]),
       gb: P.merge ? P.merge.d.u : '', pk: KUTIP[P.kutip] && !P.dead ? P.kutip : ''
     };
   }
@@ -541,17 +541,18 @@
     const want = q.r && q.r.o.visible && !q.dead ? (q.pt || []) : [];
     q.pf = q.pf || [];
     q.pf.length = Math.min(q.pf.length, want.length);
-    want.forEach(([k, st, u], i) => {
+    want.forEach(([k, st, u, n, s], i) => {
       let f = q.pf[i];
       if (!f || f.k !== k) f = q.pf[i] = { k, x: q.x - .7, y: q.y + .5, t: Math.random() * 5, mv: 0 };
+      Object.assign(f, { st, u, n: bersihNama(n) || PET[k].n, s: s | 0 });
       ikut(f, q, [-.8, .8, 0][i % 3], i > 1 ? 1.4 : .7, dt);
       const r = rig('j' + k + st + u, f, () => animal(k, st, u));
-      place(r, f.x, f.y, 0, 0, dt); aAnimal(r, f.t, f.mv, 0);
+      place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(skalaPet(r)); aAnimal(r, f.t, f.mv, 0);
     });
     if (q.kp && KUTIP[q.kp] && q.r && q.r.o.visible && !q.dead) {
       const f = q.kpf && q.kpf.k === q.kp ? q.kpf : (q.kpf = { k: q.kp, x: q.x + .6, y: q.y + .6, t: 0, mv: 0 });
       ikut(f, q, .8, -.7, dt);
-      const r = rig('j' + q.kp, f, () => animal(q.kp)); place(r, f.x, f.y, 0, 0, dt); aAnimal(r, f.t, f.mv);
+      const r = rig('j' + q.kp, f, () => animal(q.kp)); place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(skalaPet(r)); aAnimal(r, f.t, f.mv);
     }
   }
   function ikut(f, q, ox, oy, dt) {
@@ -629,6 +630,7 @@
     if (!ONL.w) return;
     for (const q of ONL.rem.values()) {
       if (!q.r || !q.r.o.visible) continue;
+      for (const f of q.pf || []) tagPet(f.x, f.y, f.k, f.st, f.u, f.n, f.s);
       const a = pr(q.x, floorY(q.x, q.y) + (q.ride ? 2.6 : TG + .2) * BW * (q.mg ? 1.1 : 1), q.y);
       if (!a[2]) continue;
       const lawan = pvpOk(q);
