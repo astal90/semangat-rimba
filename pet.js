@@ -5,6 +5,7 @@ const PET={pocong:{n:'Pocong',telur:'Telur Pocong',harga:800,at:1}};
 const STAGE=['Small','Adult','Legendary'],EVOLVE=[20,40];            // level untuk evolve ke Adult dan ke Legendary
 const TETAS=5*60e3,TETAS_MAX=6,TELUR_MAX=24,PET_MAX=16,BINTANG=5,BINTANG_KUASA=.12; // masa tetas (ms) dan had
 const KOMPOS_LV=20,KOMPOS_TAMBAH=1,KOMPOS_AKAR=1.2,AKAR_HARGA=500;   // kompos: level minimum kedua-dua pet, bintang yang ditambah biasa dan dengan Akar Kayu
+const AKAR_JATUH=[.03,.15,1];                                        // peluang monster menjatuhkan Akar Kayu: biasa, Ketua, Raja Akar
 const NAMA_PET=12;                                                   // panjang nama pet
 const PET_KELUAR=2,ROH_HARGA=5000;                                   // had panggil biasa; Azimat Tiga Roh menambahnya kepada 3
 const UNSUR={api:{n:'Api',c:'#ff6a3a'},air:{n:'Air',c:'#4aa8ff'},angin:{n:'Angin',c:'#4fe0b8'},tanah:{n:'Tanah',c:'#d09a5a'},petir:{n:'Petir',c:'#b884ff'}};
@@ -150,7 +151,7 @@ function komposUI(baru){open='kompos';if(baru){kpA=kpB=null;kpAkar=P.it.akar>0?1
  const sb=btn(860,808,180,46,'Susun ikut level',()=>{kpSusun=kpSusun?0:1;komposUI()},'ksn');sb.setAttribute('aria-pressed',!!kpSusun);uiEl('i','',sb,kpSusun?'✓':'');uiEl('span','',sb,'Lv tinggi');
  // jalur tengah: pet kedua dan bahan ajaib
  teks(98,884,660,74,B?'Guna: '+namaPet(B)+' '+UNSUR[B.u].n+tandaBintang(B)+' (Lv.'+B.lv+')':'Guna: ','kgn');
- const akar=()=>{if(!(P.it.akar>0)){toast('Akar Kayu habis. Beli di kedai Mak Suri, bahagian Item.');return}kpAkar=kpAkar?0:1;komposUI()},ab=btn(785,886,72,72,'Guna Akar Kayu',akar,'sl akr'+(kpAkar?' on':'')),ac=uiEl('canvas','',ab);ac.width=ac.height=128;ikonKe(ac,'akar');ab.setAttribute('aria-pressed',!!kpAkar);uiEl('span','n',ab,P.it.akar||0);
+ const akar=()=>{if(!(P.it.akar>0)){toast('Akar Kayu habis. Beli di kedai Mak Suri atau tewaskan monster.');return}kpAkar=kpAkar?0:1;komposUI()},ab=btn(785,886,72,72,'Guna Akar Kayu',akar,'sl akr'+(kpAkar?' on':'')),ac=uiEl('canvas','',ab);ac.width=ac.height=128;ikonKe(ac,'akar');ab.setAttribute('aria-pressed',!!kpAkar);uiEl('span','n',ab,P.it.akar||0);
  const at=btn(867,900,184,46,'Akar Kayu',akar,'kak'+(kpAkar?' on':''));at.textContent=kpAkar?'Akar Kayu ✓':'Akar Kayu';
  // bawah: senarai pilihan
  const l=di(uiEl('div','klt',d),84,990,960,238);
