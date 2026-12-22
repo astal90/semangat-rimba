@@ -29,10 +29,10 @@ const idBaru=()=>Date.now()+Math.random();
 const idPet=()=>'P-'+[...crypto.getRandomValues(new Uint8Array(12))].map(v=>'0123456789ABCDEFGHJKMNPQRSTVWXYZ'[v&31]).join('');
 function idLama(){const ada=new Set();for(const q of P.pets){if(typeof q.id==='string'&&/^P-/.test(q.id)&&!ada.has(q.id)){ada.add(q.id);continue}const l=q.id;q.id=idPet();ada.add(q.id);const i=P.on.indexOf(l);if(i>=0)P.on[i]=q.id}}
 const bersihNama=v=>String(v??'').replace(/[^\p{L}\p{N} _'.-]/gu,'').replace(/\s+/g,' ').trim().slice(0,NAMA_PET);
-// Saiz dalam dunia berbanding tinggi model (s). Rakun lebih kecil di PC sahaja.
-const SKALA={pocong1:.76,pocong2:.78,pocong3:.78},RAKUN_PC=.7,layarPC=()=>innerWidth>760&&innerHeight>520;
-const skalaPet=r=>r.pm==='rakun'?layarPC()?RAKUN_PC:1:SKALA[r.pm]||1;
-const tinggiPet=(k,st)=>{const m=PMODEL[k+st];return m?m.s*(SKALA[k+st]||1)+(st===3?.12:0):1};
+// Tinggi pet berbanding tinggi watak (TG*BW), jadi pet ikut membesar bila watak dibesarkan. Rakun lebih kecil di PC sahaja.
+const NISBAH={pocong1:.5,pocong2:.76,pocong3:.92},RAKUN_PC=.7,layarPC=()=>innerWidth>760&&innerHeight>520;
+const skalaPet=r=>r.pm==='rakun'?layarPC()?RAKUN_PC:1:NISBAH[r.pm]?NISBAH[r.pm]*TG*BW/PMODEL[r.pm].s:1;
+const tinggiPet=(k,st)=>NISBAH[k+st]?NISBAH[k+st]*TG*BW+(st===3?.12:0):PMODEL[k+st]?.s||1;
 // Nama dan bintang di atas kepala pet yang dipanggil
 function tagPet(x,y,k,st,u,n,s){const a=pr(x,floorY(x,y)+tinggiPet(k,st)+.12,y);if(a[2]&&a[0]>-80&&a[0]<VW+80)tag(a[0],a[1],n+(s?' ★'+s:''),UNSUR[u]?.c||'#fff4e0',layarPC()?13:11)}
 function labelPet(){for(const q of pets)if(P.merge?.d!==q.d)tagPet(q.x,q.y,q.d.k,stage(q.d),q.d.u,namaPet(q.d),bintang(q.d))}
