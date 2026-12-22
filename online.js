@@ -19,6 +19,9 @@
   css.textContent = `
 #akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d0a1a00 40%,#1f1026cc),url(latar.jpg) center top/cover #2a1a10}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
 #akaun[hidden],#namaWatak[hidden]{display:none}
+#cermin{position:fixed;inset:0;z-index:35;background:#0d0a1a33;display:flex;justify-content:center;align-items:flex-start;padding-top:60px}#cermin[hidden]{display:none}
+#cermin .kad{width:min(420px,90vw);background:#2d1a33ee;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:0 10px 30px #0008}#cermin p{margin:0 0 10px;font-size:15px}#cermin button{margin:2px 4px}#cermin .lain{background:none;color:var(--dim);text-decoration:underline}
+@media(max-height:520px){#cermin{padding-top:30px}#cermin p{font-size:13px;margin-bottom:6px}#cermin button{min-height:32px;font-size:13px}}
 #akaun .kad{margin:auto;width:min(420px,100%);background:#2d1a33e8;border-radius:18px;padding:20px;box-shadow:0 18px 50px #0009;text-align:center}
 #akaun h1{font:400 clamp(30px,7vw,48px)/1 Chango,"Baloo 2",sans-serif;color:#fff4e0;text-shadow:0 3px 0 #8c2f4b;margin-bottom:14px}
 #akaun h2{color:var(--gold);font-size:22px;margin:4px 0 12px}
@@ -212,14 +215,93 @@
 
   function bacaLokal(id) { try { return JSON.parse(localStorage.getItem('rimba-w-' + id)); } catch (e) { return null; } }
 
-  function mainWatak(w) {
+  async function mainWatak(w) {
     box.hidden = true; ONL.w = { id: w.id, nama: w.nama }; ONL.mode = '';
     if (namaBox) namaBox.hidden = true;
-    _begin(w.data);
+    // Kalau watak ini sedang dibuka di peranti lain, peranti itu menyerahkan keadaan terkininya dan menjadi cermin.
+    await sertaiWatak(w.id);
+    const d = await mohon();
+    ONL.aktif = true;
+    _begin(d || w.data);
     simpanAwan(true);
     panelOnline(); sertaiDunia();
     toast('Selamat datang, ' + w.nama + '!');
   }
+
+  // ---------- Satu watak, banyak peranti ----------
+  // Hanya satu peranti mengawal watak pada satu masa. Peranti yang baru membuka watak mengambil alih;
+  // peranti lama menyerahkan keadaan terkini dan menjadi cermin yang menunjukkan pergerakan yang sama.
+  // Cermin tidak menyimpan apa-apa, jadi emas dan barang tidak boleh berganda.
+  const SID = Math.random().toString(36).slice(2, 10);
+  ONL.aktif = true;
+  let wch = null, wchOk = false, tungguSerah = null, cerminEl = null;
+  function sertaiWatak(id) {
+    return new Promise(res => {
+      if (wch) { sb.removeChannel(wch); wch = null; wchOk = false; }
+      const ch = wch = sb.channel('rimba:w:' + id, { config: { broadcast: { self: false }, presence: { key: SID } } });
+      ch.on('broadcast', { event: 'mohon' }, ({ payload: p }) => { if (p.sid !== SID && ONL.aktif && ONL.w && playing) serahkan(p.sid); });
+      ch.on('broadcast', { event: 'serah' }, ({ payload: p }) => { if (p.to === SID && tungguSerah) tungguSerah(p.data); });
+      ch.on('broadcast', { event: 'cermin' }, ({ payload: p }) => { if (!ONL.aktif && playing) ikutCermin(p); });
+      let siap = false; const fin = () => { if (!siap) { siap = true; res(); } };
+      ch.subscribe(st => { if (st === 'SUBSCRIBED' && wch === ch) { wchOk = true; ch.track({ t: Date.now() }); fin(); } });
+      setTimeout(fin, 5000);
+    });
+  }
+  function mohon() {
+    return new Promise(res => {
+      if (!wch || !wchOk) return res(null);
+      const lain = Object.keys(wch.presenceState()).some(k => k !== SID);
+      const t = setTimeout(() => { tungguSerah = null; res(null); }, lain ? 3500 : 1500);
+      tungguSerah = d => { clearTimeout(t); tungguSerah = null; res(d && d.cls ? d : null); };
+      wch.send({ type: 'broadcast', event: 'mohon', payload: { sid: SID } });
+    });
+  }
+  async function serahkan(to) {
+    save();
+    const data = ONL.data || snap();
+    jadiCermin();
+    wch.send({ type: 'broadcast', event: 'serah', payload: { to, data } });
+    try { await sb.from('watak').update({ data, dikemas: new Date().toISOString() }).eq('id', ONL.w.id); } catch (e) {}
+  }
+  function jadiCermin() {
+    ONL.aktif = false; auto = false; P.path = []; P.target = null;
+    if (ONL.ch && ONL.joined) try { ONL.ch.untrack(); } catch (e) {}
+    if (!cerminEl) {
+      cerminEl = mk('div'); cerminEl.id = 'cermin'; document.body.append(cerminEl);
+      const k = mk('div', 'kad', cerminEl);
+      mk('p', '', k, 'Watak ini sedang dimainkan di peranti lain. Di sini anda nampak pergerakannya, tetapi tak boleh mengawalnya.');
+      const b = mk('button', '', k, 'Main di peranti ini'); b.onclick = ambilSemula;
+      const t = mk('button', 'lain', k, 'Tukar watak'); t.onclick = () => location.reload();
+    }
+    cerminEl.hidden = false; cerminEl.querySelector('button').disabled = false;
+  }
+  async function ambilSemula() {
+    const b = cerminEl.querySelector('button'); b.disabled = true;
+    let d = await mohon();
+    if (!d) { try { const { data } = await sb.from('watak').select('data').eq('id', ONL.w.id).single(); d = data && data.data; } catch (e) {} }
+    if (!d) { b.disabled = false; toast('Tak dapat mengambil alih. Cuba lagi.'); return; }
+    cerminEl.hidden = true; ONL.aktif = true;
+    if (ONL.ch) { sb.removeChannel(ONL.ch); ONL.ch = null; ONL.zone = null; }
+    _begin(d);
+    toast('Anda mengawal watak ini di peranti ini.');
+  }
+  // Peranti cermin mengikut apa yang peranti aktif buat.
+  function ikutCermin(p) {
+    if (p.ev === 'g') {
+      if (p.z && p.z !== z && Z[p.z]) enter(p.z, p.x - .5, p.y - .5);
+      const pts = [];
+      for (let i = 0; i + 1 < (p.p || []).length; i += 2) pts.push({ x: p.p[i], y: p.p[i + 1] });
+      if (Math.hypot(p.x - P.x, p.y - P.y) > 3 || !pts.length) { if (!pts.length && Math.hypot(p.x - P.x, p.y - P.y) < 3) pts.push({ x: p.x, y: p.y }); else { P.x = p.x; P.y = p.y; } }
+      P.path = pts; P.jmp = null;
+      P.ride = p.r ? 1 : 0; if (p.r) P.mount = p.r;
+      if (p.d && !P.dead) { P.dead = 1; P.deadT = 0; } else if (!p.d && P.dead) { P.dead = 0; deadUI && deadUI(0); }
+      if (p.lv) { P.lv = p.lv; P.xp = p.xp; P.gold = p.gold; P.hp = p.hp; P.mp = p.mp; }
+    } else if (p.ev === 'a') { P.an = 1; P.aim = { x: p.x, y: p.y }; pukulJauh(P, p); }
+    else if (p.ev === 'sk') skillJauh(P, p, SKV);
+    else if (p.ev === 'j') { P.path = []; P.jmp = { x0: P.x, y0: P.y, x1: p.x1, y1: p.y1, t: 0, l: p.l, h: p.h }; }
+  }
+  const _harm = harm;
+  harm = function (d) { if (ONL.w && !ONL.aktif) return; return _harm(d); };
 
   // ---------- Balut fungsi game ----------
   const _begin = begin;
@@ -232,13 +314,14 @@
   let lastCloud = 0, cloudBusy = false;
   save = function () {
     if (!ONL.w) return _save();
+    if (!ONL.aktif) return; // cermin: peranti lain yang menyimpan
     const s = snap(); if (!s) return;
     s._t = Date.now(); ONL.data = s;
     try { localStorage.setItem('rimba-w-' + ONL.w.id, JSON.stringify(s)); } catch (e) {}
     simpanAwan(false);
   };
   async function simpanAwan(force) {
-    if (!ONL.w || cloudBusy) return;
+    if (!ONL.w || !ONL.aktif || cloudBusy) return;
     if (!force && now() - lastCloud < 20) return;
     const s = ONL.data || snap(); if (!s) return;
     cloudBusy = true; lastCloud = now();
@@ -264,8 +347,19 @@
 
   // ---------- Rangkaian ----------
   const S = { dest: '', last: 0, mv: 0, ride: '', dead: 0, hp: 100, lastA: 0, want: 0, meta: '', metaT: 0 };
-  function send(ev, payload) { if (ONL.ch && ONL.joined) ONL.ch.send({ type: 'broadcast', event: ev, payload }); }
-  function meta() { return { n: ONL.w.nama, lv: P.lv, c: P.cls, o: look(), pv: ONL.pvp ? 1 : 0 }; }
+  function send(ev, payload) {
+    if (!ONL.aktif) return;
+    if (ONL.ch && ONL.joined) ONL.ch.send({ type: 'broadcast', event: ev, payload });
+    if (wch && wchOk && (ev === 'a' || ev === 'sk' || ev === 'j')) wch.send({ type: 'broadcast', event: 'cermin', payload: { ev, ...payload } });
+  }
+  // Semua yang pemain lain perlu lukis: rupa, pet yang dipanggil, gabung, pet kutip barang.
+  function meta() {
+    return {
+      n: ONL.w.nama, lv: P.lv, c: P.cls, o: look(), pv: ONL.pvp ? 1 : 0,
+      pt: pets.filter(q => P.merge?.d !== q.d).map(q => [q.d.k, stage(q.d)]),
+      mg: P.merge ? P.merge.d.k : '', kp: KUTIP[P.kutip] && !P.dead ? P.kutip : ''
+    };
+  }
 
   function sertaiZon(id) {
     if (ONL.zone === id && ONL.ch) return;
@@ -280,7 +374,7 @@
         const m = st[k][st[k].length - 1]; if (!m) continue;
         ada.add(k); let q = ONL.rem.get(k);
         if (!q) { q = { rp: k, k: 'pemain', x: m.x || 23.5, y: m.y || 24.5, path: [], spd: 3.5, h: 100, hp: 100, max: 100, an: 0, t: Math.random() * 9, ride: '', dead: 0 }; ONL.rem.set(k, q); }
-        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv;
+        q.n = m.n; q.lv = m.lv; q.c = m.c; q.o = m.o; q.pv = m.pv; q.pt = m.pt || []; q.mg = m.mg || ''; q.kp = m.kp || '';
       }
       for (const [k, q] of ONL.rem) if (!ada.has(k)) { buang(q); ONL.rem.delete(k); }
       bilangan();
@@ -289,14 +383,16 @@
     ch.on('broadcast', { event: 'g' }, ({ payload: p }) => terimaGerak(p));
     ch.on('broadcast', { event: 'd' }, ({ payload: p }) => terimaDrop(p));
     ch.on('broadcast', { event: 'ambil' }, ({ payload: p }) => { for (const d of drops) if (d.id === p.id) { d.off = 1; if (P.loot === d) { P.loot = null; toast(p.n + ' sudah kutip barang itu'); } } });
-    ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.an = 1; q.aim = { x: p.x, y: p.y }; } });
+    ch.on('broadcast', { event: 'a' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) pukulJauh(q, p); });
+    ch.on('broadcast', { event: 'sk' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) skillJauh(q, p, q.skv || (q.skv = [])); });
+    ch.on('broadcast', { event: 'j' }, ({ payload: p }) => { const q = ONL.rem.get(p.i); if (q) { q.jmp = { x0: q.x, y0: q.y, x1: p.x1, y1: p.y1, t: 0, l: p.l, h: p.h }; q.path = []; } });
     ch.on('broadcast', { event: 'h' }, ({ payload: p }) => terimaPukul(p));
     ch.on('broadcast', { event: 'k' }, ({ payload: p }) => logMsg(null, p.k + ' menumbangkan ' + p.v + '!', 'sis'));
     ch.on('broadcast', { event: 'c' }, ({ payload: p }) => logMsg(String(p.n).slice(0, 14), String(p.t).slice(0, 120)));
     ch.subscribe(st => {
       if (st === 'SUBSCRIBED' && ONL.ch === ch) {
         ONL.joined = true; S.meta = JSON.stringify(meta());
-        ch.track({ ...meta(), x: +P.x.toFixed(1), y: +P.y.toFixed(1) });
+        if (ONL.aktif) ch.track({ ...meta(), x: +P.x.toFixed(1), y: +P.y.toFixed(1) });
         S.want = now() + 0.3;
         logMsg(null, 'Anda masuk ' + Z[id].n + '.', 'sis');
       }
@@ -334,7 +430,9 @@
   function sendGerak() {
     const pts = [];
     for (const n of P.path.slice(0, 20)) pts.push(+n.x.toFixed(1), +n.y.toFixed(1));
-    send('g', { i: ONL.w.id, x: +P.x.toFixed(2), y: +P.y.toFixed(2), p: pts, s: +stats().spd.toFixed(2), r: P.ride ? P.mount : '', d: P.dead ? 1 : 0, h: S.hp });
+    const g = { i: ONL.w.id, x: +P.x.toFixed(2), y: +P.y.toFixed(2), p: pts, s: +stats().spd.toFixed(2), r: P.ride ? P.mount : '', d: P.dead ? 1 : 0, h: S.hp };
+    send('g', g);
+    if (wch && wchOk) wch.send({ type: 'broadcast', event: 'cermin', payload: { ev: 'g', ...g, z, hp: Math.round(P.hp), mp: Math.round(P.mp), gold: P.gold, lv: P.lv, xp: P.xp } });
     S.last = now(); S.want = 0;
   }
 
@@ -343,6 +441,7 @@
   const masa = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const dropMsg = d => ({ id: d.id, x: +d.x.toFixed(2), y: +d.y.toFixed(2), g: d.g, i: d.i, t: +d.t.toFixed(1), o: d.own, n: d.ownN });
   function umumDrop() {
+    if (!ONL.aktif) return;
     for (const d of drops) if (!d.id && !d.off) {
       d.id = ONL.w.id.slice(0, 8) + '-' + (++dropN) + '-' + Math.random().toString(36).slice(2, 6);
       d.own = ONL.w.id; d.ownN = ONL.w.nama;
@@ -374,7 +473,9 @@
     if (ride !== S.ride || dead !== S.dead) need = true;
     if (Math.abs(hp - S.hp) >= 8) need = true;
     if (need && t - S.last >= 0.3) { S.dest = dest; S.mv = P.mv; S.ride = ride; S.dead = dead; S.hp = hp; sendGerak(); }
-    if (P.an > 0.9 && t - S.lastA > 1.2) { const a = P.aim || P.target; if (a) { S.lastA = t; send('a', { i: ONL.w.id, x: +a.x.toFixed(1), y: +a.y.toFixed(1) }); } }
+    if (P.an > 0.9 && t - S.lastA > 0.35 && !S.sk) { const a = P.aim || P.target; if (a) { S.lastA = t; send('a', { i: ONL.w.id, c: P.cls, k: P.cls === 'pendekar' && P.eq.senjata?.r > 1 ? RAR[P.eq.senjata.r][1] : '', x: +a.x.toFixed(1), y: +a.y.toFixed(1) }); } }
+    S.sk = false;
+    if (P.jmp && P.jmp !== S.jmp) { S.jmp = P.jmp; send('j', { i: ONL.w.id, x1: +P.jmp.x1.toFixed(2), y1: +P.jmp.y1.toFixed(2), l: +P.jmp.l.toFixed(3), h: P.jmp.h }); }
     if (t - S.metaT > 2) {
       S.metaT = t; const m = JSON.stringify(meta());
       if (m !== S.meta) { S.meta = m; ONL.ch.track({ ...meta(), x: +P.x.toFixed(1), y: +P.y.toFixed(1) }); }
@@ -382,12 +483,23 @@
   }
 
   const _update = update;
-  update = function (dt) { _update(dt); if (ONL.w) { tick(); gerakJauh(dt); } };
+  update = function (dt) {
+    if (ONL.w && !ONL.aktif) { click = null; for (const k in keys) delete keys[k]; auto = false; P.target = null; P.talk = null; P.loot = null; goal = null; }
+    _update(dt);
+    if (ONL.w) { if (ONL.aktif) tick(); gerakJauh(dt); }
+  };
 
   function gerakJauh(dt) {
     for (const q of ONL.rem.values()) {
       q.t += dt; q.an = Math.max(0, q.an - dt * 3.6); q.mv = 0;
+      if (q.buff && (q.buffT -= dt) <= 0) q.buff = null;
       if (q.dead) { q.deadT = (q.deadT || 0) + dt; continue; }
+      if (q.jmp) {
+        const j = q.jmp; j.t += dt; const k = Math.min(1, j.t / j.l);
+        q.x = j.x0 + (j.x1 - j.x0) * k; q.y = j.y0 + (j.y1 - j.y0) * k;
+        if (k >= 1) q.jmp = null;
+        continue;
+      }
       let go = q.spd * dt;
       while (q.path.length && go > 0) {
         const n = q.path[0], dx = n.x - q.x, dy = n.y - q.y, l = Math.hypot(dx, dy);
@@ -400,20 +512,52 @@
   // ---------- Lukis pemain lain ----------
   function buang(q) {
     if (q.r) SC.remove(q.r.o); if (q.m) SC.remove(q.m.o);
+    for (const v of q.skv || []) SC.remove(v.L.o);
+    q.skv = []; q.buff = null;
     q.r = q.m = null;
     if (P && P.target === q) P.target = null;
     q.dead = 1;
   }
 
-  const _render = render;
-  render = function (dt = 0.016) {
-    if (ONL.w && Z3 && Z3.G3) {
-      const keep = RIDE_LEG;
-      for (const q of ONL.rem.values()) lukis(q, dt);
-      RIDE_LEG = keep;
-    }
-    return _render(dt);
+  // Dipanggil dari dalam render() selepas pemain sendiri dilukis.
+  window.lukisJauh = function (dt) {
+    if (!ONL.w) return;
+    const keep = RIDE_LEG;
+    for (const q of ONL.rem.values()) { lukis(q, dt); lukisPet(q, dt); }
+    RIDE_LEG = keep;
   };
+  window.fxJauh = function (dt, put) {
+    if (!ONL.w) return;
+    for (const q of ONL.rem.values()) {
+      if (!q.r || !q.r.o.visible) { for (const v of q.skv || []) v.L.o.visible = false; continue; }
+      if ((q.skv && q.skv.length) || q.buff) { for (const v of q.skv || []) v.L.o.visible = true; skUpdate(q.r, dt, put, q, q.skv || (q.skv = [])); }
+    }
+  };
+
+  // Pet yang mengikut pemain lain: pet lawan (paling banyak dua) dan pet kutip barang.
+  function lukisPet(q, dt) {
+    const want = q.r && q.r.o.visible && !q.dead ? (q.pt || []) : [];
+    q.pf = q.pf || [];
+    q.pf.length = Math.min(q.pf.length, want.length);
+    want.forEach(([k, st], i) => {
+      let f = q.pf[i];
+      if (!f || f.k !== k) f = q.pf[i] = { k, x: q.x - .7, y: q.y + .5, t: Math.random() * 5, mv: 0 };
+      ikut(f, q, i === 0 ? -.8 : .8, .7, dt);
+      const r = rig('j' + k + st, f, () => petTo(k, st));
+      place(r, f.x, f.y, 0, 0, dt); r.o.scale.setScalar(.95 + st * .14); aAnimal(r, f.t, f.mv, 0);
+    });
+    if (q.kp && KUTIP[q.kp] && q.r && q.r.o.visible && !q.dead) {
+      const f = q.kpf && q.kpf.k === q.kp ? q.kpf : (q.kpf = { k: q.kp, x: q.x + .6, y: q.y + .6, t: 0, mv: 0 });
+      ikut(f, q, .8, -.7, dt);
+      const r = rig('j' + q.kp, f, () => animal(q.kp)); place(r, f.x, f.y, 0, 0, dt); aAnimal(r, f.t, f.mv);
+    }
+  }
+  function ikut(f, q, ox, oy, dt) {
+    f.t += dt; f.mv = 0;
+    const g = { x: q.x + ox, y: q.y + oy }, l = dist(f, g);
+    if (l > 7) { f.x = g.x; f.y = g.y; return; }
+    if (l > .5) { const v = Math.min(l, Math.max(4, (q.spd || 3.5) * 1.15) * dt); f.x += (g.x - f.x) / l * v; f.y += (g.y - f.y) / l * v; f.mv = 1; }
+  }
 
   function lukis(q, dt) {
     if (!q.o) return;
@@ -426,7 +570,7 @@
     const r = q.r; r.o.visible = near;
     if (q.m) q.m.o.visible = near && !!q.ride;
     if (!near) return;
-    const face = q.an > 0 && q.aim ? q.aim : 0;
+    const face = q.an > 0 && q.aim ? q.aim : 0, J = q.jmp, up = J ? Math.sin(Math.PI * Math.min(1, J.t / J.l)) * J.h / 52 : 0;
     if (q.ride && MT[q.ride]) {
       if (!q.m || q.mk !== q.ride) { if (q.m) SC.remove(q.m.o); q.m = animal(q.ride, 1); q.mk = q.ride; q.m.px = q.x; q.m.py = q.y; q.m.yaw = 0.785; SC.add(q.m.o); }
       RIDE_LEG = q.ride === 'harimau' ? [.46, -.78, .3, .1] : [.52, -1.22, 1.3, 0];
@@ -435,14 +579,46 @@
       place(r, q.x, q.y, mt[4] / 100 + (m.fly ? (m.body.position.y - m.y0) : 0), 0, dt, 10); r.yaw = m.yaw; r.o.rotation.y = m.yaw;
     } else {
       if (q.m) q.m.o.visible = false;
-      place(r, q.x, q.y, 0, face, dt, 18);
+      place(r, q.x, q.y, up, face, dt, 18);
     }
-    aHuman(r, q.t, { mov: q.mv, atk: q.an, w: q.o.w, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0 });
+    aHuman(r, q.t, { mov: q.mv && !J, atk: q.an, w: q.o.w, air: !!J && !q.ride, aq: J ? Math.min(1, J.t / J.l) : 0, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0 });
     q.hitT = (q.hitT || 0) - dt;
     r.o.rotation.order = 'YXZ';
     const k = q.dead && !(r.hero && r.hero.FA) ? Math.min(1, (q.deadT || 0) / .6) : 0;
     r.o.rotation.x = -1.5 * k * k; r.o.position.y += k * .16;
-    r.o.scale.setScalar(1.06);
+    r.o.scale.setScalar(q.mg ? 1.22 : 1.06);
+    sayap(r, q.dead ? '' : q.mg);
+  }
+
+  // Pukulan biasa pemain lain: hayunan pedang atau peluru kecil (tiada kerosakan, hanya rupa).
+  function pukulJauh(q, p) {
+    q.an = 1; q.aim = { x: p.x, y: p.y };
+    if (dist(q, P) > 27) return;
+    if (p.c === 'pendekar') fx.push({ ef: 'sabet', x: p.x, y: p.y, r: .8, c: p.k || '#ffe0a0', t: 0, l: .28, fl: iso(p.x - q.x, p.y - q.y)[0] >= 0 ? 1 : -1, yw: Math.atan2(p.x - q.x, p.y - q.y) });
+    else if (p.c) shots.push({ x: q.x, y: q.y, m: { x: p.x, y: p.y }, c: p.c === 'pawang' ? '#66e0cf' : '#e9d79a', f: () => {} });
+  }
+
+  // Ulang rupa skill pemain lain (atau peranti lain bagi watak sendiri): bulatan rune, aura, kesan di sasaran.
+  function skillJauh(A, p, V) {
+    const s = CLS[p.c]?.sk[p.s]; if (!s) return;
+    const o = s[5], tx = p.tx ?? A.x, ty = p.ty ?? A.y, col = { pendekar: '#ffb06a', pawang: '#7af0dc', rimbawan: '#c5f57c' }[p.c];
+    A.an = 1; A.aim = { x: tx, y: ty }; A.castT = .35;
+    if (dist(A, P) > 27) { if (s[4] === 'buff') { A.buff = { ...o, c: col }; A.buffT = o.t * (p.m || 1); } return; }
+    if (A === P) skv(o.e); else if (SKFX[o.e]) V.push({ e: o.e, t: 0, d: SKFX[o.e].d, L: skBuild(o.e) });
+    const ef = (x, y, r, l = .7, fol) => fx.push({ ef: o.e, x, y, r, c: col, t: 0, l, fol: fol ? A : 0 });
+    const ring = (x, y, r, c) => fx.push({ ring: 1, x, y, r, c, t: 0, l: .5 });
+    if (s[4] === 'aoe') { ef(A.x, A.y, o.r, .95); ring(A.x, A.y, o.r, col); }
+    if (s[4] === 'heal') { ef(A.x, A.y, 2.4, 1.2, 1); burst(A.x, A.y, '#8ff0c8', 24); }
+    if (s[4] === 'buff') { ef(A.x, A.y, 2.2, 1.3, 1); A.buff = { ...o, c: col }; A.buffT = o.t * (p.m || 1); burst(A.x, A.y, col, 24); }
+    if (s[4] === 'rain' && o.self) ef(A.x, A.y, o.r, 1.35, 1);
+    if (s[4] === 'proj') {
+      shots.push({ x: A.x, y: A.y, m: { x: tx, y: ty }, c: o.col, big: 1, f: () => { ef(tx, ty, o.r + .5, .7); ring(tx, ty, o.r, o.col); } });
+      if (o.e === 'panah') shots.push({ x: A.x + .5, y: A.y - .5, m: { x: tx, y: ty }, c: o.col, big: 1, f: () => {} });
+    }
+    if (s[4] === 'rain') for (let k = 0; k < o.n; k++) {
+      const R = o.self ? .1 : o.r * .5;
+      fx.push({ l: .15 + k * .2, t: 0, done: () => { const c = o.self ? A : { x: tx, y: ty }, x = c.x + rand(-R, R), y = c.y + rand(-R, R); if (!o.self) ef(x, y, o.r * .8, .8); fx.push({ l: o.self ? .01 : .32, t: 0, done: () => ring(x, y, o.r * .8, col) }); } });
+    }
   }
 
   const _label = label;
@@ -491,8 +667,10 @@
 
   const _skill = skill;
   skill = function (i, aim) {
+    if (ONL.w && !ONL.aktif) return 0;
     const t0 = aim || P.target, ok = _skill(i, aim);
     if (!ok || !ONL.w) return ok;
+    { const a = P.aim || t0 || P; S.sk = true; send('sk', { i: ONL.w.id, s: i, c: P.cls, tx: +a.x.toFixed(2), ty: +a.y.toFixed(2), m: +skm(i).toFixed(2) }); }
     const s = CLS[P.cls].sk[i], o = s[5], st = stats(), M = skm(i);
     const q = t0 && t0.rp ? t0 : null;
     const hit = (who, mul, delay) => fx.push({ l: delay, t: 0, done: () => { if (pvpOk(who)) hurt(who, st.atk * mul * M); } });
