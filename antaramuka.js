@@ -34,11 +34,11 @@ function ikonKe(c,k){if(k[0]==='w'&&k[1]===':')ikonSenjata(c,k.slice(2));else if
 const rupa=(id,senjata)=>({...CLS[P.cls].look,...BAJU[id][4],hero:1,bare:id==='asal'?1:0,sex:P.sex||'l',w:senjata&&P.eq.senjata?wp().k:0});
 const kunciItem=i=>i.slot==='senjata'?'w:'+WP[P.cls][i.w||0][1]:i.slot==='baju'?'zirah':'azimat';
 // ---------- Bar skill ----------
-// BLT: pusat bulatan dalam ui/skill-fon.webp (telefon, lebar 2172). Bar PC (ui/skill.webp, lebar 2642) ialah gambar sama dengan LEBAR piksel tambahan antara setiap bulatan.
-const BLT=[218,331,446,564,679,798,1351,1466,1582,1697,1811,1928],PTK=[1033,1120,1206,1292,1378,1464,1551,1637],LEBAR=47;
+// BLT: pusat bulatan dalam ui/skill-fon.webp (telefon, lebar 2172). Bar PC (ui/skill.webp, lebar 4338) ialah gambar sama dengan LEBAR piksel tambahan antara setiap bulatan dan TEPI piksel di kiri dan kanan.
+const BLT=[218,331,446,564,679,798,1351,1466,1582,1697,1811,1928],PTK=[1881,1968,2054,2140,2226,2312,2399,2485],LEBAR=47,TEPI=848;
 // Telefon: butang serang besar di sudut, skill F1-F4 pada lengkung dalam, yang lain pada lengkung luar. [jarak dari kanan, jarak dari bawah, saiz]
 const BUSUR=(()=>{const A=58,o=[],t=(r,a,s)=>[A+r*Math.cos(a*Math.PI/180),A+r*Math.sin(a*Math.PI/180),s];for(let i=0;i<4;i++)o[i]=t(92,-4+i*31.3,46);[9,6,4,8,5].forEach((b,i)=>o[b]=t(144,8+i*20.5,38));o[7]=[A,A,80];return o})();
-function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j]+LEBAR*(j<6?j:j-1))/26.42+'%');if(!s)e.style.setProperty('--xf',BLT[j]/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
+function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j]+TEPI+LEBAR*(j<6?j:j-1))/43.38+'%');if(!s)e.style.setProperty('--xf',BLT[j]/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
 // Petak: baris atas F1-F4, F, R, T, X; baris bawah Q, E. Bulatan ialah butang menu.
 const TEMPAT=[20,21,22,23,12,13,25,24,26,27];
 $('bChat').onclick=()=>toast('Sembang perlu log masuk akaun');window.tukarWatak=()=>{save();location.reload()};$('bAkaun').onclick=()=>open==='tetapan'?shut():panel('tetapan');
