@@ -64,6 +64,17 @@ function petbar(){const b=$('pets'),kad=innerWidth>760&&innerHeight>520?160:113,
  if(ms>1){const h=uiEl('div','hl',b),k=(s,d,l)=>{const e=uiEl('button','',h,s);e.setAttribute('aria-label',l);e.onclick=()=>{petH=(petH+d+ms)%ms;petbar()}};k('▲',-1,'Pet sebelum');uiEl('span','',h,petH+1);k('▼',1,'Pet seterusnya')}}
 // Tarikh dan masa sebenar pada papan atas peta mini
 function masa(){const d=new Date(),q=v=>String(v).padStart(2,'0'),s=d.getDate()+'-'+(d.getMonth()+1)+', '+q(d.getHours())+':'+q(d.getMinutes());if($('masa').textContent!==s)$('masa').textContent=s}
+// ---------- Tombol gerak (skrin sentuh) ----------
+// Sentuh dan seret di bahagian kiri skrin: tombol pudar muncul di bawah jari, dan hilang bila dilepaskan. Ketik tanpa seret masih dikira ketikan biasa pada dunia.
+(()=>{const T=$('tombol'),R=46;let id=null,x0=0,y0=0,ev=null,ulang=0,ketik=0;
+ const tamat=()=>{id=null;joy.on=joy.x=joy.y=0;T.className='';T.firstChild.style.transform=''};
+ addEventListener('pointerdown',e=>{if(ulang||!playing||P.dead||e.pointerType!=='touch')return;
+  if(id!==null){const b=e.target.closest?.('#slots button,#bar button');if(b){ketik=performance.now();e.preventDefault();b.click()}return}
+  if(e.target.id!=='view'||jumpNext||e.clientX>innerWidth*.42||e.clientY<innerHeight*.32)return;e.stopPropagation();e.preventDefault();id=e.pointerId;ev=e;x0=Math.max(R+8,e.clientX);y0=Math.min(innerHeight-R-8,e.clientY);T.style.left=x0+'px';T.style.top=y0+'px';T.className='guna'},true);
+ addEventListener('pointermove',e=>{if(e.pointerId!==id)return;e.stopPropagation();if(P.dead)return tamat();const dx=e.clientX-x0,dy=e.clientY-y0,l=Math.hypot(dx,dy);if(!joy.on){if(Math.hypot(e.clientX-ev.clientX,e.clientY-ev.clientY)<9)return;joy.on=1;shut();setAuto(0)}const k=Math.min(1,R/(l||1));T.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`;joy.x=l<8?0:dx/l;joy.y=l<8?0:dy/l},true);
+ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId!==id)return;e.stopPropagation();const ketikan=!joy.on&&n==='pointerup',a=ev;tamat();if(ketikan){ulang=1;const o={pointerId:a.pointerId,pointerType:'touch',clientX:a.clientX,clientY:a.clientY,bubbles:true};$('view').dispatchEvent(new PointerEvent('pointerdown',o));$('view').dispatchEvent(new PointerEvent('pointerup',o));ulang=0}},true);
+ // jari kedua: butang sudah ditekan di atas, jadi klik asli (kalau pelayar menghantarnya) diabaikan
+ addEventListener('click',e=>{if(e.isTrusted&&performance.now()-ketik<500){e.stopPropagation();e.preventDefault()}},true);addEventListener('blur',tamat)})();
 // ---------- Tetapan ----------
 function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Tetapan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;
  const baris=(n,k,t,f)=>{const r=uiEl('div','row',p),d=uiEl('div','',r);uiEl('b','',d,n);uiEl('small','',d,k);const b=uiEl('button','',r,t);b.onclick=f};
@@ -132,7 +143,7 @@ uiEl('small','st',k,'Serangan '+Math.round(s.atk)+'  ·  Pertahanan '+Math.round
 // ---------- Kedai ----------
 let kdT=3,kdS=0,kdP=0;
 function barangKedai(){const W3=(w,n,d,c,k,lv)=>({k:'w:'+k,n,d,c,lv,f:()=>take({slot:'senjata',w,r:2,lv:P.lv,p:0}),beg:1});
- if(kdT===3)return[{k:'i4',n:'Ubat merah',d:'Pulih 40% darah dan tenaga',c:30,f:()=>P.it.pot++},{k:'i4',n:'Lima ubat merah',d:'Lebih jimat',c:130,f:()=>P.it.pot+=5},{k:'i5',n:'Tali semangat',d:'Untuk menjinakkan semangat liar',c:60,f:()=>P.it.net++},{k:'restu',n:'Restu',d:'Hidup semula di tempat anda gugur',c:150,f:()=>P.it.restu=(P.it.restu||0)+1},{k:'misteri',n:'Bungkusan misteri',d:'Satu peralatan rawak ikut level anda',c:220+P.lv*20,f:()=>loot(P.lv,0),beg:1},
+ if(kdT===3)return[{k:'i4',n:'Ubat merah',d:'Pulih 40% darah dan tenaga',c:30,f:()=>P.it.pot++},{k:'i4',n:'Lima ubat merah',d:'Lebih jimat',c:130,f:()=>P.it.pot+=5},{k:'i5',n:'Tali semangat',d:'Untuk menjinakkan semangat liar',c:60,f:()=>P.it.net++},{k:'restu',n:'Restu',d:'Hidup semula di tempat anda gugur',c:150,f:()=>P.it.restu=(P.it.restu||0)+1},{k:'misteri',n:'Bungkusan misteri',d:'Satu senjata rawak ikut level anda',c:220+P.lv*20,f:()=>loot(P.lv,0),beg:1},
   ...(P.cls==='pendekar'?[W3(4,'Pedang Darah','Pedang berat yang tajam, khas untuk Pendekar',900,'darah',1),W3(5,'Pedang Petir','Bilah berkilat, untuk Pendekar level 10 ke atas',2500,'petir',10)]:P.cls==='pawang'?[W3(4,'Tongkat Ular','Tongkat bersemangat ular, khas untuk Pawang',900,'ular',1),W3(5,'Tongkat Bulan','Tongkat bercahaya, untuk Pawang level 10 ke atas',2500,'bulan',10)]:[])];
  if(kdT===2&&kdS<2)return Object.entries(MT).filter(([,m])=>m[1]).map(([id,[n,c,lv,v]])=>({k:'m:'+id,n,d:'Tunggangan, kelajuan +'+Math.round(v*100-100)+'%',c,lv,ada:P.mounts.includes(id),f:()=>{P.mounts.push(id);P.mount=id;skillbar()}}));
  return[]}
