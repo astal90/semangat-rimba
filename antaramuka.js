@@ -16,7 +16,7 @@ function lukis(k){const c=document.createElement('canvas');c.width=c.height=112;
  if(k==='lompat'){S(g,'M0-16L13-2H5V7H-5V-2H-13Z',G);L(g,'M-11 14Q0 9 11 14',G,3)}
  if(k==='sembang'){S(g,'M-17-13H17V7H-3L-11 15V7H-17Z',G);for(const x of[-8,0,8])E(g,x,-3,2.4,2.4,D)}
  if(k==='karakter'){E(g,0,-8,7.5,8,G);S(g,'M-15 16C-15 4-8 2 0 2 8 2 15 4 15 16Z',G)}
- if(k==='akaun'){E(g,-7,-7,6,6.5,G);S(g,'M-18 14C-18 4-12 2-7 2-2 2 4 4 4 14Z',G);L(g,'M5-9H17M12-14L17-9 12-4M17 6H7M12 1L7 6 12 11',G,3)}
+ if(k==='tetapan'){for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);S(g,'M-3.6-18H3.6L5-10H-5Z',G);g.restore()}E(g,0,0,12.5,12.5,G);E(g,0,0,5,5,D)}
  if(k==='restu'){for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);S(g,'M0-20C5-12 4-8 0-6-4-8-5-12 0-20Z',i%2?'#ffb84a':'#fff2b8');g.restore()}E(g,0,0,7,7,'#fff8dc');E(g,0,0,4,4,'#ffcf5a')}
  if(k==='azimat'){L(g,'M-13-16Q0 6 13-16',G,2.4);S(g,'M0-4L10 6 0 19-10 6Z','#4fc8d8');S(g,'M0-4L10 6H-10Z','#b8f4fa')}
  if(k==='zirah'){S(g,'M-8-15Q0-9 8-15L18-9 15 2 10 0 9 16Q0 20-9 16L-10 0-15 2-18-9Z','#9fb2bd');S(g,'M-6-4Q0-1 6-4L5 8Q0 11-5 8Z','#e4edf2');L(g,'M-9 12Q0 16 9 12','#f0c060',3)}
@@ -34,23 +34,42 @@ function ikonKe(c,k){if(k[0]==='w'&&k[1]===':')ikonSenjata(c,k.slice(2));else if
 const rupa=(id,senjata)=>({...CLS[P.cls].look,...BAJU[id][4],hero:1,bare:id==='asal'?1:0,sex:P.sex||'l',w:senjata&&P.eq.senjata?wp().k:0});
 const kunciItem=i=>i.slot==='senjata'?'w:'+WP[P.cls][i.w||0][1]:i.slot==='baju'?'zirah':'azimat';
 // ---------- Bar skill ----------
-const BLT=[218,331,446,564,679,798,1351,1466,1582,1697,1811,1928],PTK=[798,885,971,1057,1143,1229,1316,1402];
-function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j])/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
+// BLT: pusat bulatan dalam ui/skill-fon.webp (telefon, lebar 2172). Bar PC (ui/skill.webp, lebar 2642) ialah gambar sama dengan LEBAR piksel tambahan antara setiap bulatan.
+const BLT=[218,331,446,564,679,798,1351,1466,1582,1697,1811,1928],PTK=[1033,1120,1206,1292,1378,1464,1551,1637],LEBAR=47;
+// Telefon: butang serang besar di sudut, skill F1-F4 pada lengkung dalam, yang lain pada lengkung luar. [jarak dari kanan, jarak dari bawah, saiz]
+const BUSUR=(()=>{const A=58,o=[],t=(r,a,s)=>[A+r*Math.cos(a*Math.PI/180),A+r*Math.sin(a*Math.PI/180),s];for(let i=0;i<4;i++)o[i]=t(92,-4+i*31.3,46);[9,6,4,8,5].forEach((b,i)=>o[b]=t(144,8+i*20.5,38));o[7]=[A,A,80];return o})();
+function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j]+LEBAR*(j<6?j:j-1))/26.42+'%');if(!s)e.style.setProperty('--xf',BLT[j]/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
 // Petak: baris atas F1-F4, F, R, T, X; baris bawah Q, E. Bulatan ialah butang menu.
 const TEMPAT=[20,21,22,23,12,13,25,24,26,27];
-$('bChat').onclick=()=>toast('Sembang perlu log masuk akaun');$('bAkaun').onclick=()=>{save();location.reload()};
-for(const[id,j,k,l]of[['bAuto',0,'auto','Auto'],['bJump',1,'lompat','Lompat'],['bHome',2,'pulang','Pulang'],['bChat',3,'sembang','Sembang'],['bSnd',4,'bunyi','Bunyi'],['bGfx',5,'grafik','Grafik'],['bWear',6,'karakter','Karakter'],['bBag',7,'beg','Beg'],['bPet',8,'pet','Pet'],['bSkill',9,'skill','Skill'],['bMount',10,'naik','Haiwan'],['bAkaun',11,'akaun','Akaun']]){const e=$(id),c=uiEl('canvas','',e);c.width=c.height=112;salin(c,lukis(k));uiEl('span','l',e,e.dataset.l||l);letak(e,j)}
+$('bChat').onclick=()=>toast('Sembang perlu log masuk akaun');window.tukarWatak=()=>{save();location.reload()};$('bAkaun').onclick=()=>open==='tetapan'?shut():panel('tetapan');
+for(const[id,j,k,l]of[['bAuto',0,'auto','Auto'],['bJump',1,'lompat','Lompat'],['bHome',2,'pulang','Pulang'],['bChat',3,'sembang','Sembang'],['bSnd',4,'bunyi','Bunyi'],['bGfx',5,'grafik','Grafik'],['bWear',6,'karakter','Karakter'],['bBag',7,'beg','Beg'],['bPet',8,'pet','Pet'],['bSkill',9,'skill','Skill'],['bMount',10,'naik','Haiwan'],['bAkaun',11,'tetapan','Tetapan']]){const e=$(id),c=uiEl('canvas','',e);c.width=c.height=112;salin(c,lukis(k));uiEl('span','l',e,e.dataset.l||l);letak(e,j)}
 $('bWear').onclick=()=>open==='baju'?shut():panel('baju');$('bMount').onclick=()=>panel('naik');
 $('bSnd').onclick=()=>{muted=!muted;const e=$('bSnd');salin(e.children[0],lukis(muted?'senyap':'bunyi'));e.children[1].textContent=muted?'Senyap':'Bunyi'};
 function skillbar(){const b=$('slots');b.innerHTML='';BTN.length=0;const names=[...CLS[P.cls].sk.map(s=>s[0]),'Ubat','Jinak semangat','Gabung','Serang','Tunggang','Tukar senjata'],key=['F1','F2','F3','F4','Q','E','R','F','T','X'],f=[0,1,2,3].map(i=>()=>{if(choose(i))skill(i)}).concat(potion,tame,merge,strike,ride,swap);
- names.forEach((n,i)=>{const e=uiEl('button','',b);e.title=n+' ('+key[i]+')';e.setAttribute('aria-label',n);const c=uiEl('canvas','',e);c.width=c.height=112;const w=uiEl('span','cdw',e),cd=uiEl('span','cd',w);uiEl('span','k',e,key[i]);const t=uiEl('span','n',e);e.onclick=()=>{f[i]();e.blur()};letak(e,TEMPAT[i]);icon(c.getContext('2d'),i);BTN.push({e,cd,t,f:f[i]})});choose(Math.min(sel,[3,2,1,0].find(i=>P.lv>=CLS[P.cls].sk[i][1])))}
+ names.forEach((n,i)=>{const e=uiEl('button','',b);e.title=n+' ('+key[i]+')';e.setAttribute('aria-label',n);const c=uiEl('canvas','',e);c.width=c.height=112;const w=uiEl('span','cdw',e),cd=uiEl('span','cd',w);uiEl('span','k',e,key[i]);const t=uiEl('span','n',e);e.onclick=()=>{f[i]();e.blur()};letak(e,TEMPAT[i]);BUSUR[i].forEach((v,n)=>e.style.setProperty(['--r','--b','--s'][n],v.toFixed(1)+'px'));icon(c.getContext('2d'),i);BTN.push({e,cd,t,f:f[i]})});choose(Math.min(sel,[3,2,1,0].find(i=>P.lv>=CLS[P.cls].sk[i][1])))}
 // ---------- Kotak kesan di bawah bingkai: satu kotak bagi setiap kesan yang sedang ada ----------
 function kesan(){const r=[];
  if(P.buff)r.push(['gagah','i'+Math.max(0,CLS[P.cls].sk.findIndex(s=>s[4]==='buff')),Math.ceil(P.buffT)+'s','Gagah: kuasa skill sedang aktif']);
- if(P.merge)r.push(['gabung','i6',Math.ceil(P.merge.t)+'s','Gabung: anda sedang bergabung dengan semangat']);
+ if(P.merge)r.push(['gabung','i6','','Gabung dengan '+PET[P.merge.d.k].n+', kekal sampai anda pisah']);
  if(P.it.restu>0)r.push(['restu','restu','×'+P.it.restu,'Restu: boleh hidup semula di tempat gugur']);
  return r}
 function lukisKesan(){const b=$('status'),r=kesan(),k=r.map(v=>v[0]+v[1]).join();if(b.dataset.k!==k){b.dataset.k=k;b.textContent='';for(const v of r){const e=uiEl('button','',b);e.title=v[3];e.setAttribute('aria-label',v[3]);const c=uiEl('canvas','',e);c.width=c.height=96;ikonKe(c,v[1]);uiEl('span','',e);e.onclick=()=>toast(v[3])}}r.forEach((v,i)=>{const s=b.children[i].lastChild;if(s.textContent!==v[2])s.textContent=v[2]})}
+// ---------- Pet di atas skrin: Summon, Simpan dan Gabung ----------
+let petH=0;
+function petbar(){const b=$('pets'),kad=innerWidth>760&&innerHeight>520?160:113,atas=innerWidth>760,had=atas?$('map').offsetLeft-$('me').offsetWidth-34:innerWidth-$('quest').offsetWidth-6,muat=Math.max(1,Math.min(5,Math.floor(had/kad))),ms=Math.max(1,Math.ceil(P.pets.length/muat));petH=Math.min(petH,ms-1);
+ const isi=P.pets.slice(petH*muat,petH*muat+muat),kunci=[petH,muat,...isi.map(q=>[q.id,q.lv,q.s,stage(q),Math.round(q.xp/need(q.lv)*143),P.on.includes(q.id),P.merge?.d===q])].join();if(b.dataset.k===kunci)return;b.dataset.k=kunci;b.textContent='';
+ for(const q of isi){const on=P.on.includes(q.id),gb=P.merge?.d===q,n=PET[q.k].n,e=uiEl('div','pt'+(on?' on':'')+(gb?' gb':''),b),f=uiEl('button','pg',e);f.title='Urus '+n;f.setAttribute('aria-label','Urus '+n);f.onclick=()=>panel('pet');const c=uiEl('canvas','',f);c.width=c.height=112;ikonKe(c,'p:'+q.k+':'+stage(q));uiEl('span','lp',e,q.lv);
+  const t=uiEl('div','nm',e);uiEl('b','',t,n+(q.s?' ★'+q.s:''));const x=uiEl('i','',uiEl('div','xp',t));x.style.width=Math.min(100,q.xp/need(q.lv)*143)+'%';t.title='EXP pet';
+  const a=uiEl('div','ak',e),bt=(s,f,c)=>{const k=uiEl('button',c,a,s);k.title=s+' '+n;k.onclick=()=>{f();k.blur()}};bt(on?'Simpan':'Summon',()=>summon(q),on?'sp':'');if(on)bt(gb?'Pisah':'Gabung',()=>merge(q),'gbg')}
+ if(ms>1){const h=uiEl('div','hl',b),k=(s,d,l)=>{const e=uiEl('button','',h,s);e.setAttribute('aria-label',l);e.onclick=()=>{petH=(petH+d+ms)%ms;petbar()}};k('▲',-1,'Pet sebelum');uiEl('span','',h,petH+1);k('▼',1,'Pet seterusnya')}}
+// Tarikh dan masa sebenar pada papan atas peta mini
+function masa(){const d=new Date(),q=v=>String(v).padStart(2,'0'),s=d.getDate()+'-'+(d.getMonth()+1)+', '+q(d.getHours())+':'+q(d.getMinutes());if($('masa').textContent!==s)$('masa').textContent=s}
+// ---------- Tetapan ----------
+function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Tetapan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;
+ const baris=(n,k,t,f)=>{const r=uiEl('div','row',p),d=uiEl('div','',r);uiEl('b','',d,n);uiEl('small','',d,k);const b=uiEl('button','',r,t);b.onclick=f};
+ baris('Bunyi','Kesan bunyi dalam game',muted?'Mati':'Hidup',()=>{$('bSnd').click();tetapanUI()});
+ baris('Kualiti grafik','Pilih Rendah kalau game terasa berat',$('bGfx').dataset.l==='Grafik'?'Auto':$('bGfx').dataset.l||'Auto',()=>{$('bGfx').click();tetapanUI()});
+ baris('Akaun','Simpan permainan, kemudian kembali ke skrin pilih watak','Tukar watak',()=>tukarWatak())}
 // ---------- Peta mini bulat, berpusat pada pemain ----------
 let petaZ=2.4;const petaK=240/(N*TW);
 $('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
@@ -60,8 +79,8 @@ function peta(){const g=$('mini').getContext('2d'),[a,b]=iso(P.x,P.y);g.clearRec
  for(const p of W.d.ports)petaTitik(p[0],p[1],'#7af0dc',8);for(const q of W.d.npcs)petaTitik(q[2],q[3],'#ffd45e',6.5);for(const q of mobs)petaTitik(q.x,q.y,q.pet?'#a6f2d8':'#ff6a5a',q.k==='raja'?10:5);petaTitik(P.x,P.y,'#1a1018',9);petaTitik(P.x,P.y,'#fff',6.5)}
 // ---------- Kemas kini bingkai ----------
 function hud(){const s=stats(),w=(i,v)=>$(i).style.width=Math.max(0,Math.min(100,v*100))+'%',x=P.xp/need(P.lv);$('mname').textContent=CLS[P.cls].n;$('lvn').textContent=P.lv;w('hp',P.hp/s.hp);w('mp',P.mp/s.mp);w('xp',x);$('xpt').textContent='EXP '+(x*100).toFixed(1)+'%';$('hpt').textContent=Math.ceil(P.hp)+' / '+Math.round(s.hp);$('mpt').textContent=Math.floor(P.mp)+' / '+Math.round(s.mp);
- BTN.forEach(({e,cd,t},i)=>{let q=0,n='';if(i<4){const k=CLS[P.cls].sk[i];q=P.lv<k[1]?1:P.cds[i]/k[3];n=P.lv<k[1]?'Lv'+k[1]:P.cds[i]>0?Math.ceil(P.cds[i]):'★'+P.sk[i].lv}else if(i===4){q=P.pcd/4;n=P.it.pot}else if(i===5)n=P.it.net;else if(i===8)e.classList.toggle('sel',!!P.ride);else if(i===6){q=P.merge?0:P.mcd/45;n=P.merge?Math.ceil(P.merge.t):P.mcd>0?Math.ceil(P.mcd):''}cd.style.height=q*100+'%';t.textContent=n});
- const m=P.target;$('foe').textContent=m?m.n+' '+Math.max(0,m.hp)+' / '+m.max:'';lukisKesan();peta()}
+ BTN.forEach(({e,cd,t},i)=>{let q=0,n='';if(i<4){const k=CLS[P.cls].sk[i];q=P.lv<k[1]?1:P.cds[i]/k[3];n=P.lv<k[1]?'Lv'+k[1]:P.cds[i]>0?Math.ceil(P.cds[i]):'★'+P.sk[i].lv}else if(i===4){q=P.pcd/4;n=P.it.pot}else if(i===5)n=P.it.net;else if(i===8)e.classList.toggle('sel',!!P.ride);else if(i===6){q=P.mcd/3;n='';e.classList.toggle('sel',!!P.merge)}cd.style.height=q*100+'%';t.textContent=n});
+ const m=P.target;$('foe').textContent=m?m.n+' '+Math.max(0,m.hp)+' / '+m.max:'';lukisKesan();petbar();masa();peta()}
 // ---------- Tetingkap bergambar (beg dan kedai) ----------
 const belum=()=>toast('Bahagian ini belum dibuka');
 function tetingkap(cls,img,W0,H0){const p=$('panel');p.hidden=false;p.className='win '+cls;p.textContent='';const d=uiEl('div','dlm',p);d.style.backgroundImage='url(ui/'+img+'.webp)';
@@ -90,7 +109,6 @@ const KRT=[[108,74,'Muka'],[183,68,'Baju','baju'],[253,67,'Hiasan kepala'],[322,
 function krIsi(){const lagi=()=>{save();karakterUI()},beli=(v,f)=>[nombor(v.c)+' emas',()=>{if(P.gold<v.c||P.lv<v.lv)return;P.gold-=v.c;f();lagi()},P.gold<v.c||P.lv<v.lv];
  if(krT==='baju')return Object.entries(BAJU).map(([id,[n,c,lv,d]])=>{const v={id,k:'b:'+id,n,c,lv,ada:P.bajus.includes(id),pakai:P.baju===id,b:[d]};if(!v.ada)v.b.push(c?(lv>1?'Perlu level '+lv:''):'Hadiah menewaskan Raja Akar');v.a=v.ada?[[v.pakai?'Dipakai':'Pakai',()=>{P.baju=id;lagi()},v.pakai]]:c?[beli(v,()=>{P.bajus.push(id);P.baju=id})]:[];return v});
  if(krT==='mount')return Object.entries(MT).map(([id,[n,c,lv,sp]])=>{const v={id,k:'m:'+id,n,c,lv,ada:P.mounts.includes(id),pakai:P.mount===id,b:['Kelajuan +'+Math.round(sp*100-100)+'%']},pilih=()=>{P.mount=id;skillbar()};if(!v.ada)v.b.push(c?'Perlu level '+lv:id==='harimau'?'Hadiah percuma daripada Tok Meranti':'Hadiah menewaskan Raja Akar');v.a=v.ada?[[v.pakai?'Dipilih':'Pilih',()=>{pilih();lagi()},v.pakai]]:c?[beli(v,()=>{P.mounts.push(id);pilih()})]:[];return v});
- if(krT==='pet')return P.pets.map(q=>{const on=P.on.includes(q.id);return{id:q.id,k:'p:'+q.k+':'+stage(q),n:PET[q.k].n+(q.s?' ★'+q.s:''),ada:1,pakai:on,b:['Level '+q.lv+', kuasa '+Math.round(petPow(q)),PET[q.k].d],a:[[on?'Rehat':'Seru',()=>{if(on)P.on=P.on.filter(i=>i!==q.id);else{if(P.on.length>1)P.on.pop();P.on.push(q.id)}syncPets();lagi()}],['Urus pet',()=>panel('pet'),0,1]]}});
  return[]}
 function karakterUI(t,baru){if(t)krT=t;if(baru){krPilih=null;krH=0}open='baju';
  const{d,di,btn,teks}=tetingkap('karakter','karakter',1448,1086),s=stats(),semua=krIsi(),isi=krMilik?semua.filter(v=>v.ada):semua,ms=Math.max(1,Math.ceil(isi.length/12)),v=semua.find(q=>q.id===krPilih)||semua.find(q=>q.pakai);krH=Math.min(krH,ms-1);
@@ -109,6 +127,7 @@ function karakterUI(t,baru){if(t)krT=t;if(baru){krPilih=null;krH=0}open='baju';
  btn(1392,176,32,34,'Atas',()=>{krH=Math.max(0,krH-1);karakterUI()});btn(1392,594,32,34,'Bawah',()=>{krH=Math.min(ms-1,krH+1);karakterUI()});
  const k=di(uiEl('div','krb',d),930,680,470,330);
  if(v){uiEl('b','',k,v.n);for(const l of v.b)if(l)uiEl('small','',k,l);const a=uiEl('div','act',k);for(const[l,f,off,lain]of v.a){const b=uiEl('button',lain?'q':'',a,l);b.disabled=!!off;b.onclick=f}}
+ if(krT==='pet'){uiEl('b','',k,'Pet kutip barang');uiEl('small','',k,'Ruang ini untuk pet yang mengutip barang. Pet lawan ada di bahagian atas skrin.')}
  uiEl('small','st',k,'Serangan '+Math.round(s.atk)+'  ·  Pertahanan '+Math.round(s.def)+'  ·  Darah '+Math.round(s.hp)+'  ·  Emas '+nombor(P.gold))}
 // ---------- Kedai ----------
 let kdT=3,kdS=0,kdP=0;

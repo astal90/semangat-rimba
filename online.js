@@ -520,7 +520,7 @@
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
     pvpB = $('mod'); pvpB.title = 'Mod serangan: AMAN (tak bertarung dengan pemain) atau PK (boleh bertarung dengan pemain lain yang juga mod PK, di luar kampung)';
     pvpB.onclick = () => { ONL.pvp = !ONL.pvp; pvpB.classList.toggle('pk', ONL.pvp); pvpB.textContent = ONL.pvp ? 'PK' : 'AMAN'; toast(ONL.pvp ? 'Mod PK. Kampung tetap kawasan selamat.' : 'Mod Aman.'); if (!ONL.pvp && P.target && P.target.rp) P.target = null; S.metaT = 0; };
-    $('bAkaun').onclick = async () => { save(); await simpanAwan(true); location.reload(); };
+    window.tukarWatak = async () => { save(); await simpanAwan(true); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {
       e.preventDefault(); const t = inp.value.trim().slice(0, 120); if (!t) { bukaSembang(false); return; }
