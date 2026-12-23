@@ -414,12 +414,12 @@
 
   function pvpOk(q) {
     if (!q || !ONL.pvp || !q.pv || q.dead || P.dead) return false;
-    if (z === 'kampung') return false;
+    if (Z[z].aman) return false;
     return true;
   }
 
   function terimaPukul(p) {
-    if (p.to !== ONL.w.id || P.dead || !ONL.pvp || z === 'kampung') return;
+    if (p.to !== ONL.w.id || P.dead || !ONL.pvp || Z[z].aman) return;
     harm(p.d);
     const q = ONL.rem.get(p.i); if (q && !P.target && !auto) P.target = q; // balas serangan
     S.want = now();
@@ -649,7 +649,7 @@
     if (!ONL.w || !playing || !P || P.dead || e.target !== cv) return;
     const c = at(e), q = pilih(c); if (!q) return;
     if (!pvpOk(q)) {
-      if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (z === 'kampung' ? ' (kampung kawasan selamat)' : !ONL.pvp ? ' (tukar ke mod PK untuk bertarung)' : !q.pv ? ' (pemain ini dalam mod Aman)' : ''));
+      if (e.button === 0) toast(q.n + ' · ' + (CLS[q.c] ? CLS[q.c].n : '') + ' Lv' + q.lv + (Z[z].aman ? ' (Kota Pusaka kawasan selamat)' : !ONL.pvp ? ' (tukar ke mod PK untuk bertarung)' : !q.pv ? ' (pemain ini dalam mod Aman)' : ''));
       return;
     }
     e.stopImmediatePropagation(); e.preventDefault();
@@ -700,8 +700,8 @@
     siarB.onclick = () => { const t = inp.value.trim().slice(0, 100); if (!t) { toast('Tulis mesej dahulu'); inp.focus(); return; } if (siar(t)) { inp.value = ''; bukaSembang(false); } };
     const atas = mk('div', 'atas', onl);
     $('bChat').onclick = () => bukaSembang(!onl.classList.contains('buka'));
-    pvpB = $('mod'); pvpB.title = 'Mod serangan: AMAN (tak bertarung dengan pemain) atau PK (boleh bertarung dengan pemain lain yang juga mod PK, di luar kampung)';
-    pvpB.onclick = () => { ONL.pvp = !ONL.pvp; pvpB.classList.toggle('pk', ONL.pvp); pvpB.textContent = ONL.pvp ? 'PK' : 'AMAN'; toast(ONL.pvp ? 'Mod PK. Kampung tetap kawasan selamat.' : 'Mod Aman.'); if (!ONL.pvp && P.target && P.target.rp) P.target = null; S.metaT = 0; };
+    pvpB = $('mod'); pvpB.title = 'Mod serangan: AMAN (tak bertarung dengan pemain) atau PK (boleh bertarung dengan pemain lain yang juga mod PK, di luar Kota Pusaka)';
+    pvpB.onclick = () => { ONL.pvp = !ONL.pvp; pvpB.classList.toggle('pk', ONL.pvp); pvpB.textContent = ONL.pvp ? 'PK' : 'AMAN'; toast(ONL.pvp ? 'Mod PK. Kota Pusaka tetap kawasan selamat.' : 'Mod Aman.'); if (!ONL.pvp && P.target && P.target.rp) P.target = null; S.metaT = 0; };
     window.tukarWatak = async () => { save(); await simpanAwan(true); location.reload(); };
     bilEl = mk('span', 'bil', atas);
     sem.onsubmit = e => {

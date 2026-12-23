@@ -94,14 +94,21 @@ function versiUI(){if($('versiBaru')||VERSI.tutup===VERSI.baru)return;const e=ui
  const x=uiEl('button','q',e,'Nanti');x.onclick=()=>{VERSI.tutup=VERSI.baru;e.remove()}}
 semakVersi();setInterval(semakVersi,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)semakVersi()});
 // ---------- Cari jalan: senarai tempat dalam peta semasa ----------
-function cariUI(){open='cari';const p=$('panel');p.className='cari';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Cari jalan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;uiEl('small','map',p,W.d.n);
+function cariUI(){open='cari';const p=$('panel');p.className='cari';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Cari jalan');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;uiEl('small','map',p,W.d.n);uiEl('button','dn',p,'Peta Dunia').onclick=()=>panel('dunia');
  const L=tempatPeta();for(const[k,t]of[['npc','Orang'],['raksasa','Kawasan raksasa'],['pintu','Pintu ke peta lain']]){const q=L.filter(a=>a.k===k);if(!q.length)continue;uiEl('h3','',p,t);const g=uiEl('div','snr',p);for(const a of q){const b=uiEl('button','q '+k,g);uiEl('span','',b,a.n);if(a.lv>1||k==='raksasa')uiEl('small','',b,'Lv'+a.lv);b.onclick=()=>{shut();pergi(a);toast('Berjalan ke '+a.n)}}}}
+// ---------- Peta Dunia: tekan nama kawasan untuk pergi. Di gerbang teleport terus sampai, di tempat lain watak berjalan ikut pintu. ----------
+// [zon, nama, x, y] pada gambar map/dunia.webp (1448x1086); zon kosong = belum dibuka
+const DUNIA=[['kota','Kota Pusaka',415,590],['rimba','Rimba Berkabus',328,283],['gurun','Gurun Bara',1190,700],['paya','Paya Gelap',658,728],['ais','Tanah Ais',1168,215],['api','Gunung Api',1320,395],['','Pulau Bayu',912,912],['','Tasik Hati',938,390],['','Tanah Hilang',1155,547],['','Istana Awan',745,228],['','Bandar Pasar',738,528]];
+function duniaUI(){const p=$('panel'),tp=!!P.gerbang;open='dunia';p.hidden=false;p.className='dunia';p.textContent='';const d=uiEl('div','pt',p),nota=uiEl('div','nota',p,tp?'Gerbang teleport: tekan kawasan untuk terus ke sana.':'Tekan kawasan untuk berjalan ke sana.'),x=uiEl('button','q x',p,'Tutup');x.onclick=shut;
+ for(const[id,n,a,b]of DUNIA){const e=uiEl('button',id===z?'sini':'',d);e.style.left=a/14.48+'%';e.style.top=b/10.86+'%';e.setAttribute('aria-label',n);if(id===z)uiEl('span','',e,'Anda di sini');else if(id&&P.lv<Z[id].lv)uiEl('span','kunci',e,'Lv'+Z[id].lv);
+  e.onclick=()=>{if(!id){nota.textContent=n+' belum dibuka.';return}if(id===z){nota.textContent='Anda sudah berada di '+n+'.';return}if(P.dead)return;if(P.lv<Z[id].lv){nota.textContent=n+' perlu level '+Z[id].lv+'.';return}shut();if(tp){goal=null;P.ride=0;enter(id,...Z[id].mula)}else{setAuto(0);P.target=null;goal={z:id,x:Z[id].mula[0]+.5,y:Z[id].mula[1]+.5};travel();if(goal)toast('Berjalan ke '+n)}}}}
+$('mini').onclick=()=>{if(playing)open==='dunia'?shut():panel('dunia')};$('mini').title='Buka Peta Dunia';
 // ---------- Peta mini bulat, berpusat pada pemain ----------
-let petaZ=2.4;const petaK=240/(N*TW);
+let petaZ=2.4;const petaK=()=>240/(N*TW),petaS=()=>petaZ*N/46;
 $('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
-function petaXY(x,y){const f=(x,y)=>{const[a,b]=iso(x,y);return[(a+W.OX)*petaK,12+b*petaK]},[a,b]=f(x,y),[c,d]=f(P.x,P.y);return[(a-c)*petaZ+120,(b-d)*petaZ+120]}
+function petaXY(x,y){const f=(x,y)=>{const[a,b]=iso(x,y);return[(a+W.OX)*petaK(),12+b*petaK()]},[a,b]=f(x,y),[c,d]=f(P.x,P.y);return[(a-c)*petaS()+120,(b-d)*petaS()+120]}
 function petaTitik(x,y,c,r){const[a,b]=petaXY(x,y);if(Math.hypot(a-120,b-120)<124)E($('mini').getContext('2d'),a,b,r,r,c)}
-function peta(){const g=$('mini').getContext('2d'),[a,b]=iso(P.x,P.y);g.clearRect(0,0,240,240);g.drawImage(W.mi,120-(a+W.OX)*petaK*petaZ,120-(12+b*petaK)*petaZ,240*petaZ,144*petaZ);
+function peta(){const g=$('mini').getContext('2d'),[a,b]=iso(P.x,P.y);g.clearRect(0,0,240,240);const k=petaK(),s=petaS();g.drawImage(W.mi,120-(a+W.OX)*k*s,120-(12+b*k)*s,240*s,144*s);
  for(const p of W.d.ports)petaTitik(p[0],p[1],'#7af0dc',8);for(const q of W.d.npcs)petaTitik(q[2],q[3],'#ffd45e',6.5);for(const q of mobs)petaTitik(q.x,q.y,'#ff6a5a',q.k==='raja'?10:5);petaTitik(P.x,P.y,'#1a1018',9);petaTitik(P.x,P.y,'#fff',6.5)}
 // ---------- Kemas kini bingkai ----------
 function hud(){const s=stats(),w=(i,v)=>$(i).style.width=Math.max(0,Math.min(100,v*100))+'%',x=P.xp/need(P.lv);$('mname').textContent=CLS[P.cls].n;$('lvn').textContent=P.lv;w('hp',P.hp/s.hp);w('mp',P.mp/s.mp);w('xp',x);$('xpt').textContent='EXP '+(x*100).toFixed(1)+'%';$('hpt').textContent=Math.ceil(P.hp)+' / '+Math.round(s.hp);$('mpt').textContent=Math.floor(P.mp)+' / '+Math.round(s.mp);

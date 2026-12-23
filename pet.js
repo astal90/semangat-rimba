@@ -10,7 +10,7 @@ const NAMA_PET=12;                                                   // panjang 
 const PET_KELUAR=2,ROH_HARGA=5000;                                   // had panggil biasa; Azimat Tiga Roh menambahnya kepada 3
 const UNSUR={api:{n:'Api',c:'#ff6a3a'},air:{n:'Air',c:'#4aa8ff'},angin:{n:'Angin',c:'#4fe0b8'},tanah:{n:'Tanah',c:'#d09a5a'},petir:{n:'Petir',c:'#b884ff'}};
 const PETIR=.05,UNSUR_KUAT=1.15;                                     // peluang unsur Petir; kuasa tambahan di map yang sepadan
-const MAP_UNSUR={kampung:'angin',hutan:'tanah',pantai:'air',candi:'api'};
+const MAP_UNSUR={kota:'angin',rimba:'angin',gurun:'tanah',paya:'air',ais:'air',api:'api'};
 const PET_TUGAS=8;                                                   // level pet untuk tugasan "Ikatan roh"
 // ---------- Kiraan ----------
 const stage=p=>1+(p.ev||0);
@@ -105,14 +105,14 @@ function petUI(){open='pet';const lama=$('panel').classList.contains('petw')?$('
   for(const n of['keydown','keyup'])i.addEventListener(n,e=>{e.stopPropagation();if(n==='keydown'&&e.key==='Enter')simpan();if(e.key==='Escape')$('butir')?.remove()});$('butir').querySelector('.act').before(i);i.focus();i.select()},susun=[...P.pets].sort((a,b)=>P.on.includes(b.id)-P.on.includes(a.id)||(b.ev||0)-(a.ev||0)||b.lv-a.lv),ms=Math.max(1,Math.ceil(susun.length/4));ptH=Math.min(ptH,ms-1);if(!P.pets.some(q=>q.id===ptPilih))ptPilih=susun[0]?.id??null;
  const kini=()=>P.pets.find(q=>q.id===ptPilih),pilih=f=>()=>{const q=kini();q?f(q):toast('Belum ada pet. Tetaskan telur dahulu.')};
  teks(345,18,370,66,'Pet','tjk');
- btn(750,20,68,62,'Bantuan',()=>kad('p:telur:1','Tentang pet','',['Tekan telur di kanan bawah untuk mula menetas ('+TETAS/60e3+' minit). Telur yang sedang ditetas ada di kiri bawah.','Evolve: Adult pada level '+EVOLVE[0]+', Legendary pada level '+EVOLVE[1]+'.','Kompos dibuat dengan Nenek Kebayan di kampung. Perlu dua pet yang sama, kedua-duanya level '+KOMPOS_LV+' ke atas.','Unsur kuat di map: '+Object.keys(MAP_UNSUR).map(k=>UNSUR[MAP_UNSUR[k]].n+' di '+Z[k].n).join(', ')+'. Petir kuat di semua map.','Boleh panggil '+hadPet()+' pet serentak, tetapi bukan dua pet yang sama jenis.'],[]));
+ btn(750,20,68,62,'Bantuan',()=>kad('p:telur:1','Tentang pet','',['Tekan telur di kanan bawah untuk mula menetas ('+TETAS/60e3+' minit). Telur yang sedang ditetas ada di kiri bawah.','Evolve: Adult pada level '+EVOLVE[0]+', Legendary pada level '+EVOLVE[1]+'.','Kompos dibuat dengan Nenek Kebayan di Kota Pusaka. Perlu dua pet yang sama, kedua-duanya level '+KOMPOS_LV+' ke atas.','Unsur kuat di map: '+Object.keys(MAP_UNSUR).map(k=>UNSUR[MAP_UNSUR[k]].n+' di '+Z[k].n).join(', ')+'. Petir kuat di semua map.','Boleh panggil '+hadPet()+' pet serentak, tetapi bukan dua pet yang sama jenis.'],[]));
  btn(834,20,68,62,'Tutup',shut);
  susun.slice(ptH*4,ptH*4+4).forEach((q,j)=>{const y=PTY[j],on=P.on.includes(q.id),n=namaPet(q),pos=Object.keys(UNSUR).indexOf(q.u);
   const u=di(uiEl('div','uns',d),72,y+6,75,111);u.style.backgroundPosition=pos*25+'% 0';uiEl('span','',u,UNSUR[q.u].n);if(bintang(q))teks(72,y+130,75,72,bintang(q),'bin');
   const s=btn(163,y-3,779,199,'Pilih '+n,()=>{ptPilih=q.id;petUI()},'brs'+(q.id===ptPilih?' on':''));s.setAttribute('aria-pressed',q.id===ptPilih);
   const c=di(uiEl('canvas','pic',d),193,y+18,150,156);c.width=150;c.height=156;const e=document.createElement('canvas');e.width=e.height=156;ikonKe(e,'p:'+q.k+':'+stage(q));const lukis=(i=0)=>{if(!c.isConnected)return;c.getContext('2d').clearRect(0,0,150,156);c.getContext('2d').drawImage(e,-3,0);if(i<30&&!ikonC['p:'+q.k+':'+stage(q)])setTimeout(lukis,200,i+1)};lukis();
   const nb=btn(372,y+16,300,52,'Tukar nama '+n,()=>tukarNama(q),'pnm');nb.textContent=n+tandaBintang(q);nb.style.color=UNSUR[q.u].c;
-  btn(688,y+13,60,58,'Kompos '+n,()=>kad('p:'+q.k+':'+stage(q),'Kompos '+n,UNSUR[q.u].c,['Jumpa Nenek Kebayan di Kampung Teduh untuk kompos.','Perlu dua '+PET[q.k].n+' level '+KOMPOS_LV+' ke atas, unsur '+(q.u==='petir'?'apa-apa':UNSUR[q.u].n+' atau Petir')+'.'],[['Pergi jumpa Nenek Kebayan',()=>{shut();pergiNenek()}]]));
+  btn(688,y+13,60,58,'Kompos '+n,()=>kad('p:'+q.k+':'+stage(q),'Kompos '+n,UNSUR[q.u].c,['Jumpa Nenek Kebayan di Kota Pusaka untuk kompos.','Perlu dua '+PET[q.k].n+' level '+KOMPOS_LV+' ke atas, unsur '+(q.u==='petir'?'apa-apa':UNSUR[q.u].n+' atau Petir')+'.'],[['Pergi jumpa Nenek Kebayan',()=>{shut();pergiNenek()}]]));
   const sm=btn(762,y+13,117,58,(on?'Simpan ':'Panggil ')+n,()=>{summon(q);petUI()},on?'smp':'');if(on)sm.textContent='Simpan';
   teks(372,y+80,370,34,STAGE[stage(q)-1]+'  ·  Level '+q.lv,'pin');teks(372,y+112,400,34,'Kuasa '+Math.round(petPow(q))+(petKuat(q)?'  ▲ kuat di map ini':''),'pin');
   const x=uiEl('i','',teks(372,y+151,330,16,'','pxp'));x.style.width=Math.min(100,q.xp/need(q.lv)*143)+'%';
@@ -134,7 +134,7 @@ function petUI(){open='pet';const lama=$('panel').classList.contains('petw')?$('
  btn(792,1287,196,74,'Evolve All',evolveSemua);}
 // ---------- Bingkai kompos di Nenek Kebayan (ui/kompos.webp, 1122 x 1402) ----------
 let kpA=null,kpB=null,kpAkar=0,kpSusun=0;
-function pergiNenek(){goal={z:'kampung',x:24.5,y:28.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mounts.length)P.ride=1;travel()}
+function pergiNenek(){const n=Z.kota.npcs.find(n=>n[0]==='nenek');goal={z:'kota',x:n[2]+.5,y:n[3]+1.7,npc:'nenek'};setAuto(0);P.target=null;if(P.mounts.length)P.ride=1;travel()}
 function komposUI(baru){open='kompos';if(baru){kpA=kpB=null;kpAkar=P.it.akar>0?1:0}
  const pn=$('panel'),ada=pn.classList.contains('kompos'),lama=ada?pn.scrollTop:0,{d,di,btn,teks}=tetingkap('kompos','kompos',1122,1402);pn.scrollTop=lama;
  const cari=i=>P.pets.find(q=>q.id===i),A=cari(kpA);if(!A)kpA=kpB=null;let B=cari(kpB);if(B&&(!bolehKompos(A,B)||P.on.includes(B.id))){B=null;kpB=null}if(!(P.it.akar>0))kpAkar=0;
