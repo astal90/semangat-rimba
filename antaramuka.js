@@ -126,7 +126,7 @@ function duniaUI(){const p=$('panel'),tp=!!P.gerbang;open='dunia';p.hidden=false
   e.onclick=()=>{if(!id){nota.textContent=n+' belum dibuka.';return}if(id===z){nota.textContent='Anda sudah berada di '+n+'.';return}if(P.dead)return;if(P.lv<Z[id].lv){nota.textContent=n+' perlu level '+Z[id].lv+'.';return}shut();if(tp){goal=null;P.ride=0;enter(id,...Z[id].mula)}else{setAuto(0);P.target=null;goal={z:id,x:Z[id].mula[0]+.5,y:Z[id].mula[1]+.5};travel();if(goal)toast('Berjalan ke '+n)}}}}
 $('mini').onclick=()=>{if(playing)open==='dunia'?shut():panel('dunia')};$('mini').title='Buka Peta Dunia';
 // ---------- Peta mini bulat, berpusat pada pemain ----------
-let petaZ=2.4;const petaK=()=>240/(N*TW),petaS=()=>petaZ*N/46;
+let petaZ=2.4;const petaK=()=>240/(N*TW),petaS=()=>petaZ*N/(N>400?110:46);
 $('zin').onclick=()=>{petaZ=Math.min(5,petaZ*1.35);if(P)hud()};$('zout').onclick=()=>{petaZ=Math.max(1.1,petaZ/1.35);if(P)hud()};
 function petaXY(x,y){const f=(x,y)=>{const[a,b]=iso(x,y);return[(a+W.OX)*petaK(),12+b*petaK()]},[a,b]=f(x,y),[c,d]=f(P.x,P.y);return[(a-c)*petaS()+120,(b-d)*petaS()+120]}
 function petaTitik(x,y,c,r){const[a,b]=petaXY(x,y);if(Math.hypot(a-120,b-120)<124)E($('mini').getContext('2d'),a,b,r,r,c)}
