@@ -81,6 +81,7 @@ function tetapanUI(){open='tetapan';const p=$('panel');p.className='';p.hidden=f
  const baris=(n,k,t,f)=>{const r=uiEl('div','row',p),d=uiEl('div','',r);uiEl('b','',d,n);uiEl('small','',d,k);const b=uiEl('button','',r,t);b.onclick=f};
  baris('Bunyi','Kesan bunyi dalam game',muted?'Mati':'Hidup',()=>{$('bSnd').click();tetapanUI()});
  baris('Kualiti grafik','Pilih Rendah kalau game terasa berat',$('bGfx').dataset.l==='Grafik'?'Auto':$('bGfx').dataset.l||'Auto',()=>{$('bGfx').click();tetapanUI()});
+ baris('Jimat bateri','Hidup: 30 bingkai sesaat, telefon lebih sejuk. Mati: lebih lancar tetapi lebih panas',JIMAT?'Hidup':'Mati',()=>{setJimat(!JIMAT);tetapanUI()});
  baris('Akaun','Simpan permainan, kemudian kembali ke skrin pilih watak','Tukar watak',()=>tukarWatak());
  const v=uiEl('small','versi',p,'Versi '+versiTeks(VERSI.kini)+(VERSI.baru?' (ada versi baru: '+versiTeks(VERSI.baru)+')':''));semakVersi().then(()=>{if(v.isConnected)v.textContent='Versi '+versiTeks(VERSI.kini)+(VERSI.baru?' (ada versi baru: '+versiTeks(VERSI.baru)+')':VERSI.web?' (terkini)':' (tak dapat semak versi baru)')})}
 // ---------- Versi: app hanya mengambil versi baru semasa dibuka, jadi beritahu pemain yang sedang main bila ada yang baru ----------
