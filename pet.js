@@ -52,7 +52,7 @@ const PMODEL={
 const _pg={};
 function petModel(k){if(_pg[k]!==undefined)return _pg[k];const M=PMODEL[k],H=M&&M.v();if(!H)return _pg[k]=null;
  const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer,f=(a,q)=>Float32Array.from(a,v=>v/q),g=new T3.BufferGeometry(),set=(n,a,s)=>g.setAttribute(n,new T3.BufferAttribute(a,s));
- set('position',f(new Int16Array(raw(H.pos)),32000),3);set('normal',f(new Int8Array(raw(H.nor)),127),3);set('uv',f(new Uint16Array(raw(H.uv)),65535),2);g.setIndex(new T3.BufferAttribute(H.i32?new Uint32Array(raw(H.i)):new Uint16Array(raw(H.i)),1));
+ set('position',f(new Int16Array(raw(H.pos)),32000),3);set('normal',f(new Int8Array(raw(H.nor)),127),3);set('uv',f(new Uint16Array(raw(H.uv)),65535),2);g.setIndex(new T3.BufferAttribute(H.i32?new Uint32Array(raw(H.i)):new Uint16Array(raw(H.i)),1));ringankan(g,H);
  const A=g.attributes.position,n=A.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
  for(let i=0;i<n;i++){const l=M.w(A.getX(i),A.getY(i),A.getZ(i)).filter(e=>e[1]>.001).sort((a,b)=>b[1]-a[1]).slice(0,4),t=l.reduce((a,e)=>a+e[1],0)||1;l.forEach((e,j)=>{si[i*4+j]=e[0];sw[i*4+j]=e[1]/t})}
  set('skinIndex',si,4);set('skinWeight',sw,4);
