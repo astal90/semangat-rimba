@@ -131,3 +131,15 @@
 #panel.dunia .pt .kunci{background:#5c1a24;color:#ffe0b0}
 #panel.dunia .nota{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,2vh,15px);font-weight:600;padding:5px 14px;border-radius:9px;background:#1a0f20e0;color:#ffe9a8}
 #panel.dunia .x{position:absolute;right:8px;top:8px;width:auto}
+
+/* Bar bawah: kuasa tempur, petak pantas, menu Lain-lain dan bingkai Misi */
+#bp{position:absolute;left:49.5%;width:4.2%;top:73.5%;transform:translateY(-50%);text-align:center;font-size:max(9px,.95cqw);font-weight:800;line-height:1;color:#ffe9a8;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
+#lain{position:fixed;z-index:21;right:calc(50% - var(--barw)*.262);bottom:calc(var(--barh)*.62);display:grid;grid-template-columns:repeat(3,64px);gap:6px;padding:9px;background:#15131af5;border:2px solid #a98a4a;border-radius:12px;box-shadow:0 12px 34px #000a,inset 0 0 0 1px #000}#lain[hidden]{display:none}
+#lain button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;padding:5px 2px;background:#241f2a;border:1px solid #6b5a34;border-radius:8px;color:#ffe9b8;font-size:10.5px;font-weight:700;line-height:1.1}#lain canvas{width:32px;height:32px}
+@media(hover:hover){#lain button:hover{background:#3a3040}}
+#panel.misi .kini{padding:9px 10px;background:#241f2a;border:1px solid #6b5a34;border-radius:9px;display:grid;gap:6px;justify-items:start}#panel.misi .kini b{color:var(--gold);font-size:15px}#panel.misi p{margin:0;line-height:1.35}#panel.misi small{color:var(--dim)}
+#panel.misi .bar{position:relative;width:100%;height:15px;border-radius:8px;background:#0b090e;overflow:hidden}#panel.misi .bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffe48a,#c98a1c 60%,#8f5a0c)}#panel.misi .bar span{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:800;line-height:15px;text-shadow:0 0 3px #000,0 1px 2px #000}
+#panel.misi .snr{display:grid;gap:3px;margin-top:8px}#panel.misi .snr div{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:7px;background:#1c1921}#panel.misi .snr .siap{color:#a9d8a0}#panel.misi .snr .kini2{color:var(--gold)}#panel.misi .snr .kunci{color:#8f8794}
+#slots .pantas .l{display:none}
+@media(max-height:520px),(max-width:760px){#bp{left:48%;width:9%;top:47.5%;font-size:10px}#slots .pantas .l{display:block;left:50%;bottom:-2px;font-size:7.5px}#lain{right:calc(100vw - var(--barw) + 4px);bottom:calc(var(--barh) + 4px);grid-template-columns:repeat(3,60px)}}
+@media(max-width:760px) and (min-height:521px){#bp{display:none}#lain{right:6px}}
