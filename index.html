@@ -348,20 +348,20 @@ const CLIP={
  tikam:[[0,.3,.4,0, .1,.2,.9,0,1.7, 2.3, .25,-.1,1.1,0,.9, 0,-.04],[.18,.42,.6,0, .1,.25,.35,0,2, 2.1, .25,-.25,1.35,0,.6, -.08,-.08],[.36,-.35,-.45,.2, 0,-.05,1.42,0,.06, 3.1, .5,.4,.1,0,1, .28,-.15],[.56,-.35,-.42,.2, 0,-.05,1.4,0,.12, 3.1, .5,.4,.1,0,1, .27,-.14],[1,0,0,0, .2,0,.2,0,.5, 1.35, .2,0,.1,0,.42, 0,-.03]],
  lontar:[[0,.1,.2,-.04, .15,.3,1.2,0,1.2, 1, .25,0,1,0,1, 0,-.02],[.2,.22,.4,-.16, .2,.4,1.9,0,1.3, 1, .3,-.2,1.3,0,1.2, -.07,-.03],[.4,-.18,-.25,.22, .05,-.05,1.5,0,.25, 1, .3,.2,1.45,0,.15, .16,-.09],[.62,-.18,-.22,.2, .05,-.05,1.45,0,.3, 1, .3,.2,1.4,0,.2, .15,-.09],[1,0,0,0, .2,0,.2,0,.5, 1, .2,0,.1,0,.42, 0,-.03]],
  mantera:[[0,0,0,0, .3,0,.8,0,1, 1.2, .3,0,.8,0,1, 0,-.04],[.3,0,0,-.22, .45,.25,2.5,0,.5, .6, .45,-.25,2.5,0,.5, -.03,.02],[.48,0,0,.36, .25,0,1.2,0,.2, 2.2, .25,0,1.2,0,.2, .12,-.17],[.7,0,0,.3, .35,0,.9,0,.4, 2.2, .35,0,.9,0,.4, .1,-.15],[1,0,0,0, .2,0,.2,0,.5, 1.35, .2,0,.1,0,.42, 0,-.03]],
- panah:[[0,-.5,-.3,0, 0,.7,1.3,0,.4, 1.5, 0,.2,1.3,0,1.5, 0,-.03],[.16,-.72,-.42,0, 0,1.08,1.5,0,.08, 1.5, 0,-1.1,1.5,1.5,2.35, 0,-.05],[.42,-.74,-.44,0, 0,1.1,1.52,0,.06, 1.5, 0,-1.25,1.52,1.5,2.45, 0,-.05],[.5,-.74,-.48,0, 0,1.14,1.52,0,.1, 1.5, .1,-1.7,1.45,1.5,1.7, -.02,-.05],[.72,-.66,-.4,0, 0,1.02,1.42,0,.15, 1.5, .15,-1.6,1.2,1.5,1.5, 0,-.05],[1,0,0,0, .2,0,.2,0,.5, 1.5, .2,0,.1,0,.42, 0,-.03]],
+ panah:[[0,-.62,-.36,.02, 0,.98,1.42,0,.2, 1.5, 0,-.75,1.45,1.2,2.2, 0,-.05],[.2,-.76,-.5,-.05, 0,1.12,1.54,0,.05, 1.5, .05,-1.3,1.54,1.5,2.5, -.03,-.07],[.28,-.7,-.56,-.1, .06,1.2,1.55,0,.02, 1.5, .4,-1.9,1.35,1.4,1.2, -.05,-.05],[.44,-.56,-.4,-.02, .04,1.05,1.35,0,.3, 1.5, .55,-1.1,1.9,.6,1.7, -.01,-.04],[.6,-.46,-.24,.05, .02,.85,1.15,0,.55, 1.5, .4,-.3,2.5,.2,2.35, .02,-.05],[.8,-.5,-.26,.04, 0,.8,1.2,0,.5, 1.5, .1,-.1,1.4,.6,1.7, .01,-.05],[1,-.3,-.2,.03, .1,.5,.9,0,.6, 1.5, .15,0,.8,.3,1.2, 0,-.04]],
  sumpit:[[0,0,0,0, 0,-.1,1.3,0,1.2, 1.5, 0,.1,1.2,0,1.4, 0,-.03],[.16,0,.1,-.06, 0,-.45,1.3,0,1.35, 1.5, 0,.5,1.25,0,1.5, -.02,-.04],[.34,0,.05,.12, 0,-.45,1.34,0,1.3, 1.5, 0,.5,1.28,0,1.45, .05,-.06],[.6,0,.05,.05, 0,-.45,1.3,0,1.35, 1.5, 0,.5,1.25,0,1.5, .02,-.05],[1,0,0,0, .2,0,.2,0,.5, 1.5, .2,0,.1,0,.42, 0,-.03]]};
-const DUR={sabetA:.56,sabetB:.56,tetak:.62,tikam:.54,lontar:.6,mantera:.72,panah:.62,sumpit:.42};
+const DUR={sabetA:.56,sabetB:.56,tetak:.62,tikam:.54,lontar:.6,mantera:.72,panah:.78,sumpit:.42};
 const qq=Array.from({length:20},()=>new T3.Quaternion()),qe=new T3.Euler(),qv=new T3.Vector3(),VX=new T3.Vector3(1,0,0),VY=new T3.Vector3(0,1,0),VZ=new T3.Vector3(0,0,1);
 const eul=(q,x,y,z)=>q.setFromEuler(qe.set(x,y,z,'YXZ'));
 const armQ=(q,base,a,s,t)=>{q.copy(base).multiply(t.setFromAxisAngle(VZ,s*a[0])).multiply(t.setFromAxisAngle(VY,a[1])).multiply(t.setFromAxisAngle(VX,-a[2])).multiply(t.setFromAxisAngle(VY,a[3]));return q};
-function moveHero(r,t,s){const M=r.mo||={run:0,ph:0,t,x:null,air:0,ride:0,land:0,at:9,clip:'sabetA',n:0,last:0,lean:0,hurt:0,yaw:r.yaw||0,wwy:0,first:1},{by,C,g}=r.hero;let dt=t-M.t;if(!(dt>0))dt=0;if(dt>.2)dt=.2;M.t=t;
+function moveHero(r,t,s){const M=r.mo||={run:0,ph:0,t,x:null,air:0,ride:0,land:0,at:9,clip:'sabetA',n:0,last:0,lean:0,hurt:0,yaw:r.yaw||0,wwy:0,first:1},{by,C,g}=r.hero;let dt=t-M.t;if(!(dt>0))dt=0;if(dt>.2)dt=.2;M.t=t;M.dt=dt;
  const px=r.o.position.x,pz=r.o.position.z,d=M.x===null?0:Math.hypot(px-M.x,pz-M.z);M.x=px;M.z=pz;if(d<1.2&&!s.air)M.ph+=Math.min(d/(STRIDE*BW),dt*2.6);
  const ap=(k,to,sp)=>M[k]=M.first?to:M[k]+(to-M[k])*(1-Math.exp(-dt*sp));ap('run',s.mov&&!s.air&&!s.ride?1:0,s.mov?11:9);ap('ride',s.ride?1:0,30);ap('air',s.air?1:0,s.air?24:16);ap('hurt',s.hurt?1:0,s.hurt?30:8);
  let dy=(r.yaw||0)-M.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));M.yaw=r.yaw||0;ap('lean',dt?Math.max(-1,Math.min(1,dy/dt*.09))*M.run:0,7);
  if(M.wasAir&&!s.air)M.land=1;M.wasAir=s.air;M.land=Math.max(0,M.land-dt*4.2);
  const w=s.w,bow=w==='busur'||w==='gading',pole=w==='tongkat'||w==='bola'||!!WPN[w]?.st,pipe=w==='sumpit',atk=s.atk||0;if(atk>M.last+.2){M.at=0;M.n++;M.clip=s.cast&&!bow&&!pipe?(pole?'lontar':'mantera'):bow?'panah':pipe?'sumpit':pole?'lontar':w==='tombak'?'tikam':['sabetA','sabetB','tetak'][M.n%3];if(w==='kapak'&&M.clip==='sabetB')M.clip='tetak'}M.last=atk;M.at+=dt/DUR[M.clip];M.first=0;
  const R=M.run*(1-M.air),u=M.ph,c1=Math.cos(TAU*(u+.04)),s1=Math.sin(TAU*u),br=Math.sin(t*1.9),sw=Math.sin(t*.85);
- const K=M.at<1?curve(CLIP[M.clip],M.at):null,kw=K?sm(0,.1,M.at)*(1-sm(.7,1,M.at)):0,still=kw*(1-R)*(1-M.air)*(1-M.ride);
+ const K=M.at<1?curve(CLIP[M.clip],M.at):null,kw=K?((bow||pipe)&&r.hero.FA?1:sm(0,.1,M.at))*(1-sm(.7,1,M.at)):0,still=kw*(1-R)*(1-M.air)*(1-M.ride);
  // badan
  let hyaw=mix(.16+sw*.02,-.17*c1,R),cyaw=mix(-.12+sw*.03,.3*c1,R),lean=mix(.03+br*.012,.17,R),hp=mix(0,.1,R),roll=mix(sw*.018,-.055*s1,R);
  let py=mix(-.035+br*.003,-.065-.042*Math.cos(2*TAU*(u-.18)),R),pxx=mix(sw*.022,.018*s1,R),pzz=0;
@@ -393,39 +393,77 @@ function moveHero(r,t,s){const M=r.mo||={run:0,ph:0,t,x:null,air:0,ride:0,land:0
  r.hand.quaternion.copy(inv.copy(W.LeftHand).invert().multiply(w1));
  g.position.set(pxx*HS,(M.ride>.5?r.hip.position.y+.02-.25*HS+(s.mov?Math.sin(t*24)*.012:0):(.9+py)*HS),pzz*HS);
  r.body.rotation.set(lean+hp,hyaw+cyaw,0);r.hip.position.y=.84+py*.9;r.cape.rotation.x=.06+R*(.62+Math.sin(t*13)*.09)+M.air*.9+Math.sin(t*1.8)*.03;
- if(r.hero.FA){heroClip(r,M,s,t,dt,{R,K,kw,bow,pole,pipe,py,pxx,pzz});staffPose(r,M,s,K,kw,dt);genggam(r,M,s,kw);wpnRide(r,M)}}
+ if(r.hero.FA){heroClip(r,M,s,t,dt,{R,K,kw,bow,pole,pipe,py,pxx,pzz,dy});genggam(r,M,s,kw);beratSenjata(r,M,dt);staffPose(r,M,s,dt);wpnRide(r,M)}}
 // Genggaman: hulu senjata duduk dalam tapak tangan dan jari melilitnya. p = kedudukan hulu dari pergelangan (tangan kanan), j = lengkung tiga ruas jari
 const GG={l:{p:[-.118,-.04,-.012],j:[.45,1.35,1.3],a:.12},p:{p:[-.112,-.034,.022],j:[.4,1.2,1.1],a:.3}},GQ=new T3.Quaternion(),GQ2=new T3.Quaternion(),GY=new T3.Vector3(0,1,0);
 function genggam(r,M,s,kw){const m=r.wpn,by=r.hero.by,ada=!!(m||r.hand.children.length)&&M.ride<.5&&!s.dead,kn=r.hand.parent===by.RightHand,k=kn?'Right':'Left',d=kn?1:-1,q=GG[r.hero.sx]||GG.l;if(!ada||(!kn&&r.hand.parent!==by.LeftHand))return;
  r.hand.position.set(q.p[0]*d,q.p[1],q.p[2]);for(let i=0;i<3;i++){const b=by[k+'HandIndex'+(i+1)];if(b)b.quaternion.setFromAxisAngle(VZ,d*q.j[i])}
- const tenang=(1-M.run)*(1-M.air);if(m&&m.userData.st)return;
- if(kn){const e=M.fat!==undefined&&heroFA?M.fat/heroFA.c[M.fak||'sabetA'].T:1,t=e<1?1-sm(0,.12,e)*(1-sm(.8,1,e)):1;by.RightArm.quaternion.multiply(GQ.setFromAxisAngle(VZ,-q.a*t*tenang));by.RightForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,.22*t*tenang));r.hand.quaternion.copy(GQ.setFromAxisAngle(GY,(s.w==='kipas'?-.15:-.72)*t)).multiply(GRIP)}
- else if(r.hero.FA){const t=1-kw;by.LeftForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,-1.2*t*tenang));GQ.copy(GRIP);if(s.w==='busur'||s.w==='gading')GQ.multiply(GQ2.setFromAxisAngle(GY,Math.PI/2));r.hand.quaternion.slerp(GQ,t)}}
+ const Y=M.gk,rh=(1-(Y?Y.siap:0))*(Y&&(Y.g||Y.it<Y.id&&Y.k!=='biasa')?0:1);M.rh=M.rh===undefined?rh:M.rh+(rh-M.rh)*(1-Math.exp(-M.dt*12));const tenang=(1-M.run)*(1-M.air)*M.rh;if(m&&m.userData.st)return;
+ if(kn){const t=M.rh;by.RightArm.quaternion.multiply(GQ.setFromAxisAngle(VZ,-q.a*t*tenang));by.RightForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,.22*t*tenang));r.hand.quaternion.copy(GQ.setFromAxisAngle(GY,(s.w==='kipas'?-.15:-.72)*t)).multiply(GRIP)}
+ else if(r.hero.FA){M.kh=M.kh===undefined?kw:M.kh+(kw-M.kh)*(1-Math.exp(-M.dt*13));const t=1-M.kh;by.LeftForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,-1.2*t*tenang));GQ.copy(GRIP);if(s.w==='busur'||s.w==='gading')GQ.multiply(GQ2.setFromAxisAngle(GY,Math.PI/2));r.hand.quaternion.slerp(GQ,t)}}
 function wpnRide(r,M){const m=r.wpn;if(!m)return;const by=r.hero.by;if(M.ride>.5){const st=m.userData.st,p=st?by.Spine2:by.Hips;if(m.parent!==p){p.add(m);m.scale.setScalar(m.userData.s*1.08);if(st){m.position.set(.05,-.55,-.16);m.rotation.set(0,0,.55)}else{m.position.set(-.2,.06,-.02);m.rotation.set(-2.45,0,.18)}}m.visible=!r.hero.ghost}else if(m.parent!==r.hand&&!m.userData.st){r.hand.add(m);m.position.set(0,0,0);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}else if(m.userData.st&&m.parent!==r.hand&&m.parent!==r.o){r.hand.add(m);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}}
 // tongkat: diam = tegak cecah tanah di sisi tangan kanan; bergerak/menyerang = dipegang macam pedang
 const SV1=new T3.Vector3(),SV2=new T3.Vector3(),SV3=new T3.Vector3();
-function staffPose(r,M,s,K,kw,dt){const m=r.wpn;if(!m||!m.userData.st||M.ride>.5)return;const by=r.hero.by;if(r.hand.parent!==by.RightHand){by.RightHand.add(r.hand);r.hand.position.copy(r.hero.gripR)}r.hand.quaternion.copy(GRIP);
- const idle=M.run<.25&&!(K&&kw>.05)&&M.air<.05&&M.ride<.5&&!s.dead;
- if(!idle){if(m.parent!==r.hand){r.hand.add(m);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}m.position.set(0,-.62*m.userData.s,0)}
- else{if(m.parent!==r.o)r.o.add(m);by.RightForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,1.25));{const q=GG[r.hero.sx]||GG.l;r.hand.position.set(q.p[0],q.p[1],q.p[2])}r.o.updateMatrixWorld(true);r.hand.getWorldPosition(SV1);r.o.worldToLocal(SV1);r.hand.getWorldScale(SV2);r.o.getWorldScale(SV3);m.scale.setScalar(SV2.x/SV3.x*m.userData.s);m.position.set(SV1.x,0,SV1.z);m.rotation.set(0,0,0)}
+function staffPose(r,M,s,dt){const m=r.wpn;if(!m||!m.userData.st||M.ride>.5)return;const by=r.hero.by,Y=M.gk;if(r.hand.parent!==by.RightHand)return;
+ const diam=M.run<.25&&!Y?.g&&(Y?Y.siap<.5:1)&&M.air<.05&&!s.dead?1:0;M.tgk=M.tgk===undefined?diam:M.tgk+(diam-M.tgk)*(1-Math.exp(-dt*(diam?9:20)));const w=M.tgk<.002?0:M.tgk;
+ if(!w){if(m.parent!==r.hand){r.hand.add(m);m.rotation.set(0,0,0);m.scale.setScalar(m.userData.s)}m.position.set(0,-.62*m.userData.s,0)}
+ // antara dipegang dan ditegakkan: kedudukan dicampur supaya tongkat tak melompat
+ else{by.RightForeArm.quaternion.multiply(GQ.setFromAxisAngle(GY,1.25*w));if(m.parent!==r.o)r.o.add(m);r.o.updateMatrixWorld(true);r.hand.getWorldPosition(SV1);r.o.worldToLocal(SV1);r.hand.getWorldScale(SV2);r.o.getWorldScale(SV3);const k=SV2.x/SV3.x*m.userData.s;m.scale.setScalar(k);r.hand.getWorldQuaternion(QS);r.o.getWorldQuaternion(QT);QS.premultiply(QT.invert());SV2.set(0,-.62*k,0).applyQuaternion(QS).add(SV1);SV3.set(SV1.x,0,SV1.z);m.position.copy(SV2).lerp(SV3,w);m.quaternion.copy(QS).slerp(QT.set(0,0,0,1),w)}
  m.visible=r.hand.visible}
-const FAQ=[],FAH=new T3.Vector3(),FAH2=new T3.Vector3(),FAQ2=[],GRIP=new T3.Quaternion().setFromEuler(new T3.Euler(Math.PI/2,0,0));
-function heroClip(r,M,s,t,dt,o){const{by}=r.hero,A=heroFA,B=A.bones,melee=!o.bow&&!o.pole&&!o.pipe;if(!FAQ.length)for(const _ of B){FAQ.push(new T3.Quaternion());FAQ2.push(new T3.Quaternion())}
- const C=A.c;faPose(C.idle,t,1,FAQ,FAH,1);
- if(M.run>.01){const ph=M.ph%1;faPose(C.lari,ph*C.lari.T,1,FAQ,FAH,M.run)}
- // serangan: main klip pada laju sendiri
- if(M.fan===undefined)M.fan=M.n;if(M.n!==M.fan){M.fan=M.n;M.fat=0;M.fak=({sabetA:'sabetA',sabetB:'sabetB',tetak:'tetak'})[M.clip]||'sabetA'}
- if(M.fat!==undefined&&melee){M.fat+=dt*1.7;const c=C[M.fak],e=M.fat/c.T;if(e<1){const w=sm(0,.08,e)*(1-sm(.82,1,e))*(1-M.run*.5);faPose(c,M.fat,0,FAQ,FAH,w)}}
- const gq=s.dead?sm(2.2,3,s.dead):0;if(s.dead){faPose(C.mati,Math.min(s.dead*1.2,C.mati.T),0,FAQ,FAH,sm(0,.15,s.dead)*(1-gq))}
- let w=(1-M.air)*(1-M.ride);if(!melee&&o.K)w*=1-o.kw;
- if(w<.001)return;
- for(let b=0;b<B.length;b++){const n=by[B[b]];if(n)n.quaternion.slerp(FAQ[b],w)}
- by.Hips.position.copy(r.hero.hipRest).addScaledVector(FAH,w);
- r.hero.g.position.set(o.pxx*HS*(1-w),(.9+o.py*(1-w))*HS+gq*(.3+Math.sin(t*2.2)*.06),o.pzz*HS*(1-w));
- {const me=r.hero.mesh,mt=me.material;if(gq>0||r.hero.ghost){r.hero.ghost=gq>0;mt.transparent=gq>0;mt.opacity=1-.6*gq;mt.depthWrite=gq<.5;mt.emissive.setRGB(.25*gq,.5*gq,.8*gq);mt.color.setRGB(.78-.3*gq,.69-.1*gq,.61+.2*gq);me.castShadow=gq<.5;r.hand.visible=gq<.5}}
- if(melee&&r.hand.parent!==by.RightHand){by.RightHand.add(r.hand);r.hand.position.copy(r.hero.gripR)}
- if(melee)r.hand.quaternion.copy(GRIP)}
-
+const FAQ=[],FAH=new T3.Vector3(),GRIP=new T3.Quaternion().setFromEuler(new T3.Euler(Math.PI/2,0,0));
+// Gerakan serangan: c klip, a mula, k saat bilah paling laju, b tamat (saat dalam klip), d tempoh sebenar, h saat kena sasaran.
+const GERAK={
+ tetakA:{c:'tebas1',a:.22,k:.63,b:1.3,d:.6,h:.17},tetakB:{c:'tebas2',a:.42,k:.8,b:1.45,d:.6,h:.17},tetakC:{c:'pusing1',a:.24,k:.58,b:1.12,d:.6,h:.18},tetakD:{c:'tebas3',a:.22,k:.58,b:1.15,d:.6,h:.17},
+ tapak:{c:'mantera1',a:.02,k:.27,b:.92,d:.66,h:.13},
+ tebas:{c:'pusing2',a:.36,k:.78,b:1.6,d:.8,h:.22},hentak:{c:'terkam',a:.4,k:1.24,b:2.15,d:1.1,h:.38},semboyan:{c:'seru',a:.1,k:.55,b:2.25,d:1.3,h:.26},ribut:{c:'rangkai',a:.3,b:3.4,d:1.75},
+ bara:{c:'mantera1',a:0,k:.27,b:.95,d:.72,h:.16},titis:{c:'seru',a:.1,k:.55,b:2.25,d:1.2,h:.26},akar:{c:'mantera2',a:.3,k:1.68,b:2.8,d:1.15,h:.4},bintang:{c:'mantera2',a:.3,k:1.68,b:2.8,d:1.3,h:.5}};
+const SABET=['tetakA','tetakB','tetakC','tetakD'],kenaPada=e=>GERAK[e]?.h||.12;
+// masa sebenar -> masa klip: hayunan memecut hingga saat kena, kemudian ikut lalu dan perlahan semula
+function masaKlip(G,t){if(!G.k)return G.a+(G.b-G.a)*Math.min(1,t/G.d);if(t<G.h){const u=t/G.h;return G.a+(G.k-G.a)*(.3*u+.7*u*u)}const u=Math.min(1,(t-G.h)/(G.d-G.h));return G.k+(G.b-G.k)*(1-Math.pow(1-u,1.8))}
+const ATAS=/Spine|Neck|Head|Shoulder|Arm|Hand/,KAKI=/Leg|Foot|Toe/,QI=new T3.Quaternion(),QT=new T3.Quaternion(),QS=new T3.Quaternion(),HT=new T3.Vector3(),VQ=new T3.Vector3();
+// pegas mudah dengan sedikit lajak: q=[nilai,laju]
+const pegas=(q,to,k,c,dt)=>{q[1]+=((to-q[0])*k-q[1]*c)*dt;q[0]+=q[1]*dt;return q[0]};
+function heroClip(r,M,s,t,dt,o){const{by}=r.hero,A=heroFA,B=A.bones,nb=B.length,melee=!o.bow&&!o.pole&&!o.pipe,tangan=melee||o.pole,C=A.c;if(!FAQ.length)for(const _ of B)FAQ.push(new T3.Quaternion());
+ const Y=M.gk||={pv:B.map(()=>new T3.Quaternion()),of:B.map(()=>new T3.Quaternion()),hv:new T3.Vector3(),ho:new T3.Vector3(),it:9,id:.2,k:'',siap:0,sp:0,g:null,gt:9,kt:9,mk:[0,0],pl:[0,0],hy:0,W:new T3.Quaternion(),baru:1};
+ // serangan baru
+ if(Y.n===undefined)Y.n=M.n;if(M.n!==Y.n){Y.n=M.n;Y.gt=0;Y.sp=5;Y.g=tangan?(GERAK[s.sk]?s.sk:o.pole?(M.n%3===2?'tetakA':'tapak'):SABET[M.n%4]):null}else if(Y.g)Y.gt+=dt;
+ const G=Y.g&&GERAK[Y.g];if(G&&(Y.gt>=G.d||s.dead||M.ride>.5))Y.g=null;const G1=Y.g&&G;
+ if(s.hurt&&!Y.lh&&!G1){Y.kt=0;Y.kn=(Y.kn|0)+1;Y.sp=Math.max(Y.sp,4)}Y.lh=s.hurt;Y.kt+=dt;Y.sp-=dt;
+ const siap=Y.sp>0&&!s.dead&&!s.ride?1:0;Y.siap+=(siap-Y.siap)*(1-Math.exp(-dt*7));if(Y.baru)Y.siap=siap;
+ const lompat=M.air>.3&&!s.ride,kena=Y.kt<.4&&!G1&&!lompat&&!s.dead;
+ // keadaan utama; setiap kali bertukar, baki pose lama dilenyapkan perlahan supaya tiada sentakan
+ const kd=s.dead?'mati':lompat?'lompat':G1?Y.g+Y.n:kena?'kena'+Y.kn:'biasa';if(kd!==Y.k){const l=Y.k;Y.k=kd;if(!Y.baru){Y.tk=1;Y.id=G1?.14:kena?.1:lompat?.12:l==='lompat'?.2:.3}}
+ // pose sasaran
+ const sw=Y.siap*Y.siap*(3-2*Y.siap);faPose(C.idle,t,1,FAQ,FAH,1);if(sw>.002)faPose(C.siap,t,1,FAQ,FAH,sw);
+ const run=M.run;if(run>.01){const ph=M.ph%1;faPose(C.lari,ph*C.lari.T,1,FAQ,FAH,run*run*(3-2*run))}
+ if(lompat)faPose(C.lompat,.16+.62*(s.aq||0),0,FAQ,FAH,1),FAH.y=Math.min(FAH.y,0);
+ else if(G1||kena){const x=G1?masaKlip(G1,Y.gt):.05+Y.kt*1.5,c=G1?C[G1.c]:C[Y.kn%2?'kena1':'kena2'],lr=run*.9,P1=Y.p1||=B.map(()=>new T3.Quaternion());for(let b=0;b<nb;b++)P1[b].copy(FAQ[b]);HT.copy(FAH);faPose(c,x,0,FAQ,FAH,1);
+  if(lr>.02){for(let b=0;b<nb;b++)if(!ATAS.test(B[b]))FAQ[b].slerp(P1[b],lr);FAH.lerp(HT,lr)}}
+ const gq=s.dead?sm(2.2,3,s.dead):0;if(s.dead)faPose(C.mati,Math.min(s.dead*1.2,C.mati.T),0,FAQ,FAH,1-gq);
+ // peralihan inersia
+ if(Y.tk){Y.tk=0;Y.it=0;for(let b=0;b<nb;b++)Y.of[b].copy(Y.pv[b]).multiply(QI.copy(FAQ[b]).invert());Y.ho.copy(Y.hv).sub(FAH)}
+ Y.it+=dt;if(Y.it<Y.id){const u=1-Y.it/Y.id,e=u*u*u*(u*(u*6-15)+10);for(let b=0;b<nb;b++)FAQ[b].premultiply(QT.set(0,0,0,1).slerp(Y.of[b],e));FAH.addScaledVector(Y.ho,e)}
+ for(let b=0;b<nb;b++)Y.pv[b].copy(FAQ[b]);Y.hv.copy(FAH);Y.baru=0;
+ // busur dan sumpit: badan atas ikut pose memanah, kaki kekal pada klip
+ const wp=(1-M.ride),wa=!tangan&&o.K&&!lompat?wp*(1-o.kw):wp;
+ if(wp<.001&&!s.dead)return wajah();
+ for(let b=0;b<nb;b++){const n=by[B[b]];if(n)n.quaternion.slerp(FAQ[b],KAKI.test(B[b])?wp:wa)}
+ by.Hips.position.copy(r.hero.hipRest).addScaledVector(FAH,wp);
+ // lapisan hidup: nafas, alih berat, condong bila mula/berhenti, badan ikut lewat bila berpusing
+ if(!s.dead){const te=(1-run)*(1-M.air)*wp,di=te*(G1?.25:1),nf=Math.sin(t*(1.7+sw*.9)),ay=Math.sin(t*.62)*(1-sw*.6),h=VQ.set(0,0,0);
+  const mk=pegas(Y.mk,s.mov&&!s.air?1:0,130,13,dt),pl=pegas(Y.pl,Math.max(-1,Math.min(1,o.dy/Math.max(dt,.008)*.07)),90,11,dt),cd=(Y.mk[1]*.035+mk*.07)*wp*(1-M.air),e=(n,x,y,z)=>by[n]&&by[n].quaternion.multiply(QT.setFromEuler(qe.set(x,y,z,'YXZ')));
+  e('Hips',cd*.35,0,.03*ay*di-pl*.1*run);e('Spine',cd*.5+.012*nf*di,-pl*.16*wp,-.036*ay*di-pl*.05*run);e('Spine1',.02*nf*di+cd*.3,-pl*.12*wp+(run?.09*Math.sin(TAU*(M.ph+.04))*run:0),-.012*ay*di);e('Spine2',.016*nf*di,-pl*.08*wp,0);
+  e('LeftShoulder',0,0,.03*nf*di);e('RightShoulder',0,0,-.03*nf*di);e('Neck',-cd*.6-.016*nf*di,pl*.22*wp,.01*ay*di);e('Head',-cd*.5,pl*.2*wp+Math.sin(t*.37)*sm(.55,.95,Math.sin(t*.23+1))*.5*di*(1-sw),0);
+  e('LeftArm',.02*nf*di,0,-.025*nf*di);if(tangan&&!G1)e('RightArm',.018*nf*di,0,.02*nf*di);by.Hips.position.x+=.018*ay*di;by.Hips.position.y+=-.006*(1+nf)*di}
+ // memanah berturut-turut: sambung dari pose sebenar yang terakhir
+ if(!tangan){const F=Y.fv||=B.map(()=>new T3.Quaternion()),D=Y.fo||=B.map(()=>new T3.Quaternion());if(Y.fn!==M.n){if(Y.fn!==undefined&&M.at<.3){Y.ft=0;B.forEach((n,b)=>by[n]&&D[b].copy(F[b]).multiply(QI.copy(by[n].quaternion).invert()))}Y.fn=M.n}Y.ft=(Y.ft??9)+dt;const u=1-Y.ft/.18,e=u>0?u*u*(3-2*u):0;B.forEach((n,b)=>{if(!by[n])return;if(e>0)by[n].quaternion.premultiply(QT.set(0,0,0,1).slerp(D[b],e));F[b].copy(by[n].quaternion)})}
+ r.hero.g.position.set(o.pxx*HS*(1-wp),(.9+o.py*(1-wp))*HS+gq*(.3+Math.sin(t*2.2)*.06),o.pzz*HS*(1-wp));
+ if(tangan){if(r.hand.parent!==by.RightHand){by.RightHand.add(r.hand);r.hand.position.copy(r.hero.gripR)}r.hand.quaternion.copy(GRIP)}
+ wajah();
+ function wajah(){const me=r.hero.mesh,mt=me.material;if(gq>0||r.hero.ghost){r.hero.ghost=gq>0;mt.transparent=gq>0;mt.opacity=1-.6*gq;mt.depthWrite=gq<.5;mt.emissive.setRGB(.25*gq,.5*gq,.8*gq);mt.color.setRGB(.78-.3*gq,.69-.1*gq,.61+.2*gq);me.castShadow=gq<.5;r.hand.visible=gq<.5}}}
+// Senjata ada berat: bilah tertinggal sedikit di belakang pergelangan bila tangan bergerak laju
+const RANTAI=['Hips','Spine','Spine1','Spine2','RightShoulder','RightArm','RightForeArm','RightHand'];
+function beratSenjata(r,M,dt){const Y=M.gk,by=r.hero.by;if(!Y||r.hand.parent!==by.RightHand)return;QS.set(0,0,0,1);for(const n of RANTAI)if(by[n])QS.multiply(by[n].quaternion);if(!Y.wb||dt>.12){Y.W.copy(QS);Y.wb=1;return}Y.W.slerp(QS,1-Math.exp(-dt*26));const a=Y.W.angleTo(QS);if(a>.5)Y.W.slerp(QS,1-.5/a);r.hand.quaternion.premultiply(QI.copy(QS).invert().multiply(Y.W))}
 const HOFF=new T3.Vector3(0,0,0);
 // ---------- Data ----------
 const $=id=>document.getElementById(id),cv=$('view'),G=cv.getContext('2d');
@@ -547,7 +585,7 @@ function render(dt=.016){if(!Z3?.G3)return;uni.t.value=T;seen3=new Set();const p
  if(kp){const r=rig(kp.k,kp,()=>animal(kp.k));place(r,kp.x,kp.y,0,0,dt);r.o.scale.setScalar(skalaPet(r));aAnimal(r,kp.t,kp.mv)}
  for(const q of pets){if(P.merge?.d===q.d)continue;const st=stage(q.d),r=rig(q.d.k+st+q.d.u,q,()=>animal(q.d.k,st,q.d.u)),t=P.target;place(r,q.x,q.y,0,q.an>0&&t?t:0,dt);r.o.scale.setScalar(skalaPet(r));aAnimal(r,q.t,q.mv,Math.sin(q.an*Math.PI))}
  {const O=look(),key=JSON.stringify(O),r=rig(key,P,()=>human(O)),face=P.an>0?(P.aim||P.target):0;if(P.ride){RIDE_LEG=[.46,-.78,.3,.1];const mt=MT[P.mount],m=rig('mt'+P.mount,P.eq,()=>animal(P.mount,1));m.o.scale.setScalar(1.12*BW);place(m,P.x,P.y,up,0,dt,10);aAnimal(m,P.t,P.mv||J);place(r,P.x,P.y,up+(mt[4]/100+(m.fly?(m.body.position.y-m.y0):0))*BW,0,dt,10);r.yaw=m.yaw;r.o.rotation.y=m.yaw}else place(r,P.x,P.y,up,face,dt,18);
-  aHuman(r,P.t,{mov:P.mv&&!J,atk:P.an,w:O.w,air:!!J&&!P.ride,ride:P.ride,cast:P.castT>0,aq:J?Math.min(1,J.t/J.l):0,hurt:P.hitT>0,dead:P.dead?Math.max(.001,P.deadT||0):0});r.o.rotation.order='YXZ';{const q=P.dead&&!r.hero?.FA?Math.min(1,(P.deadT||0)/.6):0;r.o.rotation.x=-1.5*q*q;r.o.position.y+=q*.16}r.o.scale.setScalar(saizWatak(O,P.merge));
+  aHuman(r,P.t,{mov:P.mv&&!J,atk:P.an,w:O.w,air:!!J&&!P.ride,ride:P.ride,cast:P.castT>0,sk:P.castT>0?P.ske:0,aq:J?Math.min(1,J.t/J.l):0,hurt:P.hitT>0,dead:P.dead?Math.max(.001,P.deadT||0):0});r.o.rotation.order='YXZ';{const q=P.dead&&!r.hero?.FA?Math.min(1,(P.deadT||0)/.6):0;r.o.rotation.x=-1.5*q*q;r.o.position.y+=q*.16}r.o.scale.setScalar(saizWatak(O,P.merge));
   sayap(r,P.merge?.d.u)}
  if(playing&&typeof lukisJauh==='function')lukisJauh(dt);
  for(const[o,r]of rigs)if(!seen3.has(o)){SC.remove(r.o);rigs.delete(o)}
@@ -701,14 +739,14 @@ function take(i){if(!adaEq(i)){const g=itemVal(i)*3;P.gold+=g;num(P,'+'+g+' emas
 function harm(d){if(P.dead)return;const s=stats();d=Math.max(1,Math.round(d*rand(.85,1.15)*60/(60+s.def*2)));P.hp-=d;P.hitT=.2;num(P,'-'+d,'#ff8a80');if(P.hp<=0){P.hp=0;P.dead=1;P.deadT=0;P.target=null;P.path=[];goal=null;P.merge=null;petbar();P.ride=0;setAuto(0);toast('Anda gugur...')}}
 function skill(i,aim){const s=CLS[P.cls].sk[i];if(!s||P.dead||P.lv<s[1]||P.cds[i]>0)return 0;if(P.mp<s[2]){if(!auto)toast('Tenaga tak cukup');return 0}const o=s[5],st=stats();let t=aim?aim:P.target&&!P.target.dead?P.target:mobs.filter(m=>!m.dead).sort((a,b)=>dist(a,P)-dist(b,P))[0];
  if((s[4]==='proj'||s[4]==='rain'&&!o.self)&&(!t||dist(t,P)>8)){if(!auto)toast('Tiada sasaran berdekatan');return 0}
- P.mp-=s[2];P.cds[i]=s[3];P.an=1;skv(o.e);P.castT=.35;P.aim=t;P.ride=0;skillXp(i,2);const M=skm(i),ef=(x,y,r,l=.7,fol)=>fx.push({ef:o.e,x,y,r,c:col,t:0,l,fol});if(BTN[i]){BTN[i].e.classList.remove('hit');void BTN[i].e.offsetWidth;BTN[i].e.classList.add('hit')}if(aim)P.face=iso(aim.x-P.x,aim.y-P.y)[0]>=0?1:-1;beep(300,.25,'sawtooth',.03,700);const area=(x,y,r,m,c,stun)=>{fx.push({ring:1,x,y,r,c,t:0,l:.5});shk=Math.min(9,shk+3);skillXp(i,mobs.some(q=>!q.dead&&Math.hypot(q.x-x,q.y-y)<=r+.4)?1:0);for(const q of[...mobs])if(!q.dead&&Math.hypot(q.x-x,q.y-y)<=r+.4){hurt(q,st.atk*m*M,c);{const K=SKFX[o.e];if(K){burst(q.x,q.y,K.c[0],8,50);burst(q.x,q.y,K.c[1],4,40)}}if(stun&&q.k!=='raja')q.stun=stun}};
+ P.mp-=s[2];P.cds[i]=s[3];P.an=1;skv(o.e);P.castT=.35;P.ske=o.e;P.aim=t;P.ride=0;skillXp(i,2);const M=skm(i),ef=(x,y,r,l=.7,fol)=>fx.push({ef:o.e,x,y,r,c:col,t:0,l,fol});if(BTN[i]){BTN[i].e.classList.remove('hit');void BTN[i].e.offsetWidth;BTN[i].e.classList.add('hit')}if(aim)P.face=iso(aim.x-P.x,aim.y-P.y)[0]>=0?1:-1;beep(300,.25,'sawtooth',.03,700);const area=(x,y,r,m,c,stun)=>{fx.push({ring:1,x,y,r,c,t:0,l:.5});shk=Math.min(9,shk+3);skillXp(i,mobs.some(q=>!q.dead&&Math.hypot(q.x-x,q.y-y)<=r+.4)?1:0);for(const q of[...mobs])if(!q.dead&&Math.hypot(q.x-x,q.y-y)<=r+.4){hurt(q,st.atk*m*M,c);{const K=SKFX[o.e];if(K){burst(q.x,q.y,K.c[0],8,50);burst(q.x,q.y,K.c[1],4,40)}}if(stun&&q.k!=='raja')q.stun=stun}};
  const col={pendekar:'#ffb06a',pawang:'#7af0dc',rimbawan:'#c5f57c'}[P.cls];
  if(s[4]==='aoe')ef(P.x,P.y,o.r,.95);if(s[4]==='heal')ef(P.x,P.y,2.4,1.2,1);if(s[4]==='buff')ef(P.x,P.y,2.2,1.3,1);if(s[4]==='rain'&&o.self)ef(P.x,P.y,o.r,1.35,1);
- if(s[4]==='aoe')area(P.x,P.y,o.r,o.m,col,o.stun);if(s[4]==='heal'){const h=Math.round(st.hp*o.m*M);P.hp=Math.min(st.hp,P.hp+h);num(P,'+'+h,'#8ff0a8',1);burst(P.x,P.y,'#8ff0c8',24)}
+ if(s[4]==='aoe')fx.push({l:kenaPada(o.e)-.03,t:0,done:()=>P.dead||area(P.x,P.y,o.r,o.m,col,o.stun)});if(s[4]==='heal'){const h=Math.round(st.hp*o.m*M);P.hp=Math.min(st.hp,P.hp+h);num(P,'+'+h,'#8ff0a8',1);burst(P.x,P.y,'#8ff0c8',24)}
  if(s[4]==='buff'){P.buff={...o,c:col};P.buffT=o.t*M;burst(P.x,P.y,col,24)}
  if(s[4]==='proj')shots.push({x:P.x,y:P.y,m:t,c:o.col,big:1,f:m=>{ef(m.x,m.y,o.r+.5,.7);area(m.x,m.y,o.r,o.m,o.col)}});if(s[4]==='proj'&&o.e==='panah')shots.push({x:P.x+.5,y:P.y-.5,m:t,c:o.col,big:1,f:()=>{}});
  if(s[4]==='rain')for(let k=0;k<o.n;k++){const R=o.self?.1:o.r*.5;fx.push({l:.15+k*.2,t:0,done:()=>{const c=o.self?P:t;if(o.self||!t.dead||k<o.n){const x=c.x+rand(-R,R),y=c.y+rand(-R,R);if(!o.self)ef(x,y,o.r*.8,.8);fx.push({l:o.self?.01:.32,t:0,done:()=>area(x,y,o.r*.8,o.m,col)})}}})}return 1}
-function attack(m,s){P.ride=0;P.an=1;P.aim=null;P.atkT=wp().spd;P.face=iso(m.x-P.x,m.y-P.y)[0]>=0?1:-1;P.back=0;if(P.cls==='pendekar'){hurt(m,s.atk);fx.push({ef:'sabet',x:m.x,y:m.y,r:.8,c:P.eq.senjata?.r>1?RAR[P.eq.senjata.r][1]:'#ffe0a0',t:0,l:.28,fl:P.face});burst(m.x,m.y,'#fff0c0',3,30)}else shots.push({x:P.x,y:P.y,m,c:P.cls==='pawang'?'#66e0cf':'#e9d79a',f:q=>hurt(q,s.atk)})}
+function attack(m,s){P.ride=0;P.an=1;P.aim=null;P.atkT=wp().spd;P.face=iso(m.x-P.x,m.y-P.y)[0]>=0?1:-1;P.back=0;if(P.cls==='pendekar'){const c=P.eq.senjata?.r>1?RAR[P.eq.senjata.r][1]:'#ffe0a0',fl=P.face;fx.push({l:kenaPada('tetakA')-.03,t:0,done:()=>{if(m.dead||P.dead)return;hurt(m,s.atk);fx.push({ef:'sabet',x:m.x,y:m.y,r:.8,c,t:0,l:.28,fl});burst(m.x,m.y,'#fff0c0',3,30)}})}else shots.push({x:P.x,y:P.y,m,c:P.cls==='pawang'?'#66e0cf':'#e9d79a',f:q=>hurt(q,s.atk)})}
 // Gabung kekal sampai pemain menghentikannya. Peratus darah dikekalkan supaya gabung dan pisah berulang kali tak jadi ubat percuma.
 function gantiGabung(d){const r=P.hp/stats().hp;P.merge=d?{d}:null;P.mcd=3;P.hp=Math.max(1,stats().hp*r)}
 function merge(d){d=d?.k?d:pets[0]?.d;if(P.merge){const sama=P.merge.d===d||arguments[0]===undefined;if(sama){const n=namaPet(P.merge.d);gantiGabung(null);petbar();toast('Berpisah daripada '+n);return}}if(P.dead)return;if(P.mcd>0){toast('Gabung sedia dalam '+Math.ceil(P.mcd)+' saat');return}if(!d){toast('Panggil satu pet dahulu');return}gantiGabung(d);burst(P.x,P.y,'#c9b0ff',36);fx.push({ring:1,x:P.x,y:P.y,r:2.5,c:'#d6c0ff',t:0,l:.7});beep(220,.7,'sine',.1,1200);quest('merge',d.k);petbar();toast('Bergabung dengan '+namaPet(d)+'!')}

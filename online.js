@@ -584,7 +584,7 @@
       if (q.m) q.m.o.visible = false;
       place(r, q.x, q.y, up, face, dt, 18);
     }
-    aHuman(r, q.t, { mov: q.mv && !J, atk: q.an, w: q.o.w, air: !!J && !q.ride, aq: J ? Math.min(1, J.t / J.l) : 0, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0 });
+    aHuman(r, q.t, { mov: q.mv && !J, atk: q.an, w: q.o.w, air: !!J && !q.ride, aq: J ? Math.min(1, J.t / J.l) : 0, ride: !!q.ride, dead: q.dead ? Math.max(.001, q.deadT || 0) : 0, hurt: q.hitT > 0, cast: q.castT > 0, sk: q.castT > 0 ? q.ske : 0 });
     q.hitT = (q.hitT || 0) - dt;
     r.o.rotation.order = 'YXZ';
     const k = q.dead && !(r.hero && r.hero.FA) ? Math.min(1, (q.deadT || 0) / .6) : 0;
@@ -605,7 +605,7 @@
   function skillJauh(A, p, V) {
     const s = CLS[p.c]?.sk[p.s]; if (!s) return;
     const o = s[5], tx = p.tx ?? A.x, ty = p.ty ?? A.y, col = { pendekar: '#ffb06a', pawang: '#7af0dc', rimbawan: '#c5f57c' }[p.c];
-    A.an = 1; A.aim = { x: tx, y: ty }; A.castT = .35;
+    A.an = 1; A.aim = { x: tx, y: ty }; A.castT = .35; A.ske = o.e;
     if (dist(A, P) > 27) { if (s[4] === 'buff') { A.buff = { ...o, c: col }; A.buffT = o.t * (p.m || 1); } return; }
     if (A === P) skv(o.e); else if (SKFX[o.e]) V.push({ e: o.e, t: 0, d: SKFX[o.e].d, L: skBuild(o.e) });
     const ef = (x, y, r, l = .7, fol) => fx.push({ ef: o.e, x, y, r, c: col, t: 0, l, fol: fol ? A : 0 });
