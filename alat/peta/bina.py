@@ -51,7 +51,7 @@ def semak(id, im, out):
     for p in DEPAN.get(id, []): cv2.polylines(o, [np.array(p[1], np.int32)], True, (255, 0, 255), 1)
     cv2.imwrite(out, o, [cv2.IMWRITE_JPEG_QUALITY, 88]); print(id, 'n', n, 'boleh jalan', r.sum(), 'terputus', (g & ~r).sum())
 if __name__ == '__main__':
-    src, dst = sys.argv[1:3]; out = {}
+    src, dst = sys.argv[1:3]; t = open(f'{dst}/map.js').read(); out = {k: v for k, v in json.loads(t[t.index('window.PETA=')+12:].rstrip().rstrip(';')).items() if k not in MAPS}  # kota datang dari alat/kota
     for id in MAPS:
         x0, y0, w, h, s, n = ukuran(id); g, r = grid(id); im = cv2.imread(f'{src}/big_{id}.png')
         k = min(1, UNIT_PX/s/4); W, H = round(im.shape[1]*k), round(im.shape[0]*k)

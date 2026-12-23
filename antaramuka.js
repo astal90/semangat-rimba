@@ -16,6 +16,15 @@ function lukis(k){const c=document.createElement('canvas');c.width=c.height=112;
  if(k==='lompat'){S(g,'M0-16L13-2H5V7H-5V-2H-13Z',G);L(g,'M-11 14Q0 9 11 14',G,3)}
  if(k==='sembang'){S(g,'M-17-13H17V7H-3L-11 15V7H-17Z',G);for(const x of[-8,0,8])E(g,x,-3,2.4,2.4,D)}
  if(k==='karakter'){E(g,0,-8,7.5,8,G);S(g,'M-15 16C-15 4-8 2 0 2 8 2 15 4 15 16Z',G)}
+ if(k==='misi'){S(g,'M-13-16H9Q14-16 14-11V11H-8V-11Q-8-16-13-16Z',G);S(g,'M-16 11H11V13Q11 17 7 17H-12Q-16 17-16 11Z','#d29a4a');for(const y of[-9,-3,3])ln(g,-4,y,10,y,D,2)}
+ if(k==='pasukan'){for(const[x,c]of[[-10,'#d29a4a'],[10,'#d29a4a'],[0,G]]){const y=x?-3:0;E(g,x,y-7,5.4,5.8,c);S(g,`M${x-9} ${y+15}C${x-9} ${y+3} ${x-4} ${y+1} ${x} ${y+1} ${x+4} ${y+1} ${x+9} ${y+3} ${x+9} ${y+15}Z`,c)}}
+ if(k==='dagang'){S(g,'M-17-9H5V-15L18-5 5 5V-1H-17Z',G);S(g,'M17 5H-5V-1L-18 9-5 19V13H17Z','#d29a4a')}
+ if(k==='kedai'){S(g,'M-14-2H14V16H-14Z','#b9762c');S(g,'M-14-16H14L18-3Q14 3 9-2 4 3 0-2-4 3-9-2-14 3-18-3Z',G);S(g,'M-4 4H5V16H-4Z',D)}
+ if(k==='peta'){S(g,'M-17-11L-6-15 6-11 17-15V11L6 15-6 11-17 15Z',G);ln(g,-6,-14,-6,11,D,2);ln(g,6,-11,6,14,D,2);E(g,0,-1,3.4,3.4,'#a5303a')}
+ if(k==='lain')for(const x of[-10,0,10])for(const y of[-10,0,10])E(g,x,y,3.7,3.7,G);
+ if(k==='cari'){L(g,'M4 4L15 15',G,5);E(g,-4,-4,12,12,G);E(g,-4,-4,7.5,7.5,D)}
+ if(k==='kompos'){S(g,'M-14-2H14L10 16H-10Z','#b9762c');S(g,'M-17-5H17V1H-17Z',G);S(g,'M0-5C-14-6-12-18-3-17 0-16 0-10 0-5 0-12 6-19 14-16 14-7 7-5 0-5Z','#8fd06a')}
+ if(k==='tukar'){E(g,-5,-7,6.4,6.8,G);S(g,'M-18 15C-18 5-11 2-5 2 1 2 6 5 7 15Z',G);S(g,'M7-9L17-1 7 7V2H1V-4H7Z','#d29a4a')}
  if(k==='tetapan'){for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);S(g,'M-3.6-18H3.6L5-10H-5Z',G);g.restore()}E(g,0,0,12.5,12.5,G);E(g,0,0,5,5,D)}
  if(k==='restu'){for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);S(g,'M0-20C5-12 4-8 0-6-4-8-5-12 0-20Z',i%2?'#ffb84a':'#fff2b8');g.restore()}E(g,0,0,7,7,'#fff8dc');E(g,0,0,4,4,'#ffcf5a')}
  if(k==='azimat'){L(g,'M-13-16Q0 6 13-16',G,2.4);S(g,'M0-4L10 6 0 19-10 6Z','#4fc8d8');S(g,'M0-4L10 6H-10Z','#b8f4fa')}
@@ -42,12 +51,25 @@ const BUSUR=(()=>{const A=58,o=[],t=(r,a,s)=>[A+r*Math.cos(a*Math.PI/180),A+r*Ma
 function letak(e,j){const s=j>11;e.style.setProperty('--x',(s?PTK[(j-12)%8]:BLT[j]+TEPI+LEBAR*(j<6?j:j-1))/43.38+'%');if(!s)e.style.setProperty('--xf',BLT[j]/21.72+'%');e.style.setProperty('--y',(s?(j>19?42:130):221)/3.48+'%');e.classList.toggle('sg',s);e.style.order=j}
 // Petak: baris atas F1-F4, F, R, T, X; baris bawah Q, E. Bulatan ialah butang menu.
 const TEMPAT=[20,21,22,23,12,13,25,24,26,27];
-$('bChat').onclick=()=>toast('Sembang perlu log masuk akaun');window.tukarWatak=()=>{save();location.reload()};$('bAkaun').onclick=()=>open==='tetapan'?shut():panel('tetapan');
-for(const[id,j,k,l]of[['bAuto',0,'auto','Auto'],['bJump',1,'lompat','Lompat'],['bHome',2,'pulang','Pulang'],['bChat',3,'sembang','Sembang'],['bSnd',4,'bunyi','Bunyi'],['bGfx',5,'grafik','Grafik'],['bWear',6,'karakter','Karakter'],['bBag',7,'beg','Beg'],['bPet',8,'pet','Pet'],['bSkill',9,'skill','Skill'],['bMount',10,'naik','Haiwan'],['bAkaun',11,'tetapan','Tetapan']]){const e=$(id),c=uiEl('canvas','',e);c.width=c.height=112;salin(c,lukis(k));uiEl('span','l',e,e.dataset.l||l);letak(e,j)}
+// Auto, Lompat dan Pulang duduk dalam petak baris bawah (PC) atau lengkung paling luar (telefon). skillbar() mengosongkan #slots, jadi ia dipasang semula di situ.
+const PANTAS=[['bAuto',14,'auto','Auto','Z',18],['bJump',15,'lompat','Lompat','',36],['bHome',16,'pulang','Pulang','H',54]].map(([id,j,k,l,kk,a])=>{const e=$(id),c=uiEl('canvas','',e),A=58,q=a*Math.PI/180;c.width=c.height=112;salin(c,lukis(k));uiEl('span','k',e,kk);uiEl('span','l',e,l);letak(e,j);e.classList.add('pantas');for(const[n,v]of[['--r',A+188*Math.cos(q)],['--b',A+188*Math.sin(q)],['--s',36]])e.style.setProperty(n,v.toFixed(1)+'px');return e});
+$('bChat').onclick=()=>toast('Sembang perlu log masuk akaun');window.tukarWatak=()=>{save();location.reload()};
+const BULAT=[['bMisi','misi','Misi'],['bPasukan','pasukan','Pasukan'],['bDagang','dagang','Dagang'],['bKedai','kedai','Kedai'],['bPeta','peta','Peta'],['bChat','sembang','Sembang'],['bWear','karakter','Karakter'],['bBag','beg','Beg'],['bPet','pet','Pet'],['bSkill','skill','Skill'],['bMount','naik','Haiwan'],['bLain','lain','Lain-lain']],LAIN=[['bCari','cari','Cari jalan'],['bKompos','kompos','Kompos'],['bSnd','bunyi','Bunyi'],['bGfx','grafik','Grafik'],['bAkaun','tetapan','Tetapan'],['bTukar','tukar','Tukar watak']];
+for(const S of[BULAT,LAIN])S.forEach(([id,k,l],j)=>{const e=$(id),c=uiEl('canvas','',e);c.width=c.height=112;salin(c,lukis(k));uiEl('span','l',e,e.dataset.l||l);if(S===BULAT)letak(e,j)});
+{const buka=(id,k)=>$(id).onclick=()=>open===k?shut():panel(k);buka('bMisi','misi');buka('bKedai','suri');buka('bPeta','dunia');buka('bAkaun','tetapan');buka('bCari','cari');buka('bKompos','kompos');
+ $('bPasukan').onclick=()=>toast('Pasukan belum dibuka');$('bDagang').onclick=()=>toast('Dagang antara pemain belum dibuka');$('bTukar').onclick=()=>tukarWatak();
+ $('bLain').onclick=()=>{const h=$('lain').hidden;shut();$('lain').hidden=!h}}
+// Kuasa tempur: serangan, pertahanan dan darah tanpa kesan sementara, campur pet yang sedang keluar
+function kuasaTempur(){const b=P.buff,r=P.ride;P.buff=null;P.ride=0;const s=stats();P.buff=b;P.ride=r;return Math.round(s.atk*5+s.def*4+s.hp*.5+pets.reduce((a,p)=>a+(P.merge?.d===p.d?0:petPow(p.d)*3),0))}
+setInterval(()=>{if(playing)$('bp').textContent=nombor(kuasaTempur())},700);
+// ---------- Misi: semua tugasan, yang sedang berjalan di atas ----------
+function misiUI(){open='misi';const p=$('panel');p.className='misi';p.hidden=false;p.textContent='';const h=uiEl('header','',p);uiEl('h2','',h,'Misi');const x=uiEl('button','q',h,'Tutup');x.onclick=shut;
+ const q=QUEST[P.q];if(q){const siap=P.qn>=q[4],k=uiEl('div','kini',p);uiEl('b','',k,q[0]);uiEl('p','',k,siap?'Sudah selesai. Ambil ganjaran daripada Ketua Kampung.':q[1]);const b=uiEl('div','bar',k);uiEl('i','',b).style.width=Math.min(100,P.qn/q[4]*100)+'%';uiEl('span','',b,Math.min(P.qn,q[4])+' / '+q[4]);uiEl('small','',k,'Ganjaran: '+nombor(q[5])+' exp, '+nombor(q[6])+' emas, 3 ubat');const g=uiEl('button','',k,siap?'Jumpa Ketua Kampung':'Pergi sekarang');g.onclick=()=>{shut();questGo()}}else uiEl('p','',p,'Semua misi sudah selesai. Jumpa Ketua Kampung untuk menaikkan cabaran dunia.');
+ const s=uiEl('div','snr',p);QUEST.forEach((m,i)=>{const r=uiEl('div',i<P.q?'siap':i===P.q?'kini2':'kunci',s);uiEl('span','',r,(i+1)+'. '+m[0]);uiEl('small','',r,i<P.q?'Selesai':i===P.q?'Sedang dibuat':'Belum dibuka')})}
 $('bWear').onclick=()=>open==='baju'?shut():panel('baju');$('bMount').onclick=()=>panel('naik');
 $('bSnd').onclick=()=>{muted=!muted;const e=$('bSnd');salin(e.children[0],lukis(muted?'senyap':'bunyi'));e.children[1].textContent=muted?'Senyap':'Bunyi'};
 function skillbar(){const b=$('slots');b.innerHTML='';BTN.length=0;const names=[...CLS[P.cls].sk.map(s=>s[0]),'Ubat','Panggil atau simpan pet','Gabung','Serang','Tunggang','Tukar senjata'],key=['F1','F2','F3','F4','Q','E','R','F','T','X'],f=[0,1,2,3].map(i=>()=>{if(choose(i))skill(i)}).concat(potion,panggilPet,merge,strike,ride,swap);
- names.forEach((n,i)=>{const e=uiEl('button','',b);e.title=n+' ('+key[i]+')';e.setAttribute('aria-label',n);const c=uiEl('canvas','',e);c.width=c.height=112;const w=uiEl('span','cdw',e),cd=uiEl('span','cd',w);uiEl('span','k',e,key[i]);const t=uiEl('span','n',e);e.onclick=()=>{f[i]();e.blur()};letak(e,TEMPAT[i]);BUSUR[i].forEach((v,n)=>e.style.setProperty(['--r','--b','--s'][n],v.toFixed(1)+'px'));icon(c.getContext('2d'),i);BTN.push({e,cd,t,f:f[i]})});choose(Math.min(sel,[3,2,1,0].find(i=>P.lv>=CLS[P.cls].sk[i][1])))}
+ names.forEach((n,i)=>{const e=uiEl('button','',b);e.title=n+' ('+key[i]+')';e.setAttribute('aria-label',n);const c=uiEl('canvas','',e);c.width=c.height=112;const w=uiEl('span','cdw',e),cd=uiEl('span','cd',w);uiEl('span','k',e,key[i]);const t=uiEl('span','n',e);e.onclick=()=>{f[i]();e.blur()};letak(e,TEMPAT[i]);BUSUR[i].forEach((v,n)=>e.style.setProperty(['--r','--b','--s'][n],v.toFixed(1)+'px'));icon(c.getContext('2d'),i);BTN.push({e,cd,t,f:f[i]})});b.append(...PANTAS);choose(Math.min(sel,[3,2,1,0].find(i=>P.lv>=CLS[P.cls].sk[i][1])))}
 // ---------- Kotak kesan di bawah bingkai: satu kotak bagi setiap kesan yang sedang ada ----------
 function kesan(){const r=[];
  if(P.buff)r.push(['gagah','i'+Math.max(0,CLS[P.cls].sk.findIndex(s=>s[4]==='buff')),Math.ceil(P.buffT)+'s','Gagah: kuasa skill sedang aktif']);

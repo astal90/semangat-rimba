@@ -204,8 +204,8 @@ def daunan(J, C, N, S, mat, r=None, lipat=.25):
     V = np.stack([C-y*S, C+x*S*.42+N*S*lipat*.4, C+y*S*1.1-N*S*lipat, C-x*S*.42+N*S*lipat*.4], 1).reshape(-1, 3); r = rs.rand(n) if r is None else r; J.tambah(V, [], mat, None, np.repeat(np.clip(r, 0, 1), 4)); k = J.n-4*n; m = J.bahan(mat)
     for i in range(n): J.f.append([k+i*4, k+i*4+1, k+i*4+2, k+i*4+3]); J.m.append(m); J.sm.append(False)
 def rumpun_daun(J, c, R, n, s, mat, pipih=.7):
-    rs = np.random.RandomState(rnd.randrange(1 << 30)); d = rs.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; q = rs.uniform(.55, 1.05, n)[:, None]; P = np.array(c)+d*q*R*np.array([1, 1, pipih]); N = d+rs.normal(size=(n, 3))*.45+[0, 0, .5]; r = .28+.42*d[:, 2]*.5+.35*(q[:, 0]-.55)+rs.uniform(-.12, .3, n); daunan(J, P, N, rs.uniform(.7, 1.25, n)*s, mat, r)
-def pokok(T, p, h=7, R=3.4, mat='daun', n=17000, s=.17):
+    rs = np.random.RandomState(rnd.randrange(1 << 30)); d = rs.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; q = (1.08-.75*rs.beta(1.3, 3, n)+.1*np.sin(d[:, 0]*7+c[0]*3)*np.sin(d[:, 1]*7+c[1]*5))[:, None]; P = np.array(c)+d*q*R*np.array([1, 1, pipih]); N = d+rs.normal(size=(n, 3))*.45+[0, 0, .5]; r = .28+.42*d[:, 2]*.5+.35*(q[:, 0]-.55)+rs.uniform(-.12, .3, n); daunan(J, P, N, rs.uniform(.7, 1.25, n)*s, mat, r)
+def pokok(T, p, h=7, R=3.4, mat='daun', n=46000, s=.1):
     """Pokok rendang berdahan."""
     J = T.J; Q = T.anak(p); tips = []
     def dahan(a, d, L, r, k):
@@ -217,27 +217,28 @@ def pokok(T, p, h=7, R=3.4, mat='daun', n=17000, s=.17):
     dahan((0, 0, -.1), (U(-.08, .08), U(-.08, .08), 1), h*.38, h*.05, 0)
     for i in range(6): a = i*pi/3+U(-.3, .3); Q.tiub([(math.cos(a)*q, math.sin(a)*q, z) for q, z in ((.12, .9), (.3, .35), (.62, .08), (1.0, -.05))], [h*.03, h*.03, h*.02, .03], 'kulit', 6)
     tips = np.array(tips); c = tips.mean(0); k = R/max(1e-3, np.percentile(np.hypot(*(tips-c)[:, :2].T), 85)); 
-    for t in tips: u = c+(t-c)*[min(k, 1.25), min(k, 1.25), 1]; rumpun_daun(J, Q.w([u])[0], U(.65, 1.1)*R*.36, int(n/len(tips)), s, mat)
+    for t in tips: u = c+(t-c)*[min(k, 1.25), min(k, 1.25), 1]; rumpun_daun(J, Q.w([u+[U(-.25, .25), U(-.25, .25), U(-.35, .5)]])[0], U(.45, 1.2)*R*.36, int(n/len(tips)), s, mat, U(.5, .85))
 def palma(T, p, h=6.5, condong=.6):
     J = T.J; Q = T.anak(p); a = U(0, 6.28); m = 14; P = [(math.cos(a)*condong*(i/m)**2, math.sin(a)*condong*(i/m)**2, h*i/m) for i in range(m+1)]; Q.tiub(P, [.24-.1*i/m+(.09 if i == 0 else 0)+(.012 if i % 2 else 0) for i in range(m+1)], 'kulit', 10); t = np.array(P[-1])
     for i in range(7): b = i*.9; Q.putaran([(0, -.17), (.14, -.08), (.15, .04), (0, .17)], 'buah_hijau', 8, t+[math.cos(b)*.24, math.sin(b)*.24, -.22-(i % 2)*.12])
     for k in range(17):
         b = k*2.4+U(-.2, .2); e = 1-(k/17); L = U(2.3, 3.); up = .25+1.0*(k/17); ds = np.array([math.cos(b), math.sin(b), 0]); C = lambda q: t+ds*L*q*(1-.12*up)+np.array([0, 0, 1])*(up*L*.62*q-L*.62*q*q*(.75+.35*e)); Q.tiub([C(q) for q in np.linspace(0, 1, 7)], np.linspace(.045, .012, 7), 'daun_palma', 5, .5); sd = np.array([-ds[1], ds[0], 0]); V, F, Rr = [], [], []
-        for q in np.linspace(.12, .99, 30):
+        for q in np.linspace(.1, .995, 46):
             c0 = C(q); tg = C(min(1, q+.03))-C(q-.03); tg /= np.linalg.norm(tg); l = L*.27*math.sin(pi*(q*.82+.15))+.08
-            for s_ in (-1, 1): tip = c0+sd*s_*l+tg*l*.55-[0, 0, l*.42]; w = tg*.045; j = len(V); mid = (c0+tip)/2+[0, 0, l*.08]; V += [c0-w, c0+w, mid+w, tip, mid-w]; F.append([j, j+1, j+2, j+3, j+4]); Rr += [U(.15, .85)]*5
+            for s_ in (-1, 1): l_ = l*U(.85, 1.1); tip = c0+sd*s_*l_*U(.85, 1)+tg*l_*U(.45, .75)-[0, 0, l_*U(.4, .75)]; w = tg*.021; j = len(V); mid = (c0+tip)/2+[0, 0, l*.08]; V += [c0-w, c0+w, mid+w, tip, mid-w]; F.append([j, j+1, j+2, j+3, j+4]); Rr += [min(1, max(0, .5+.22*math.sin(k*1.7)+U(-.12, .12)))]*5
         T.J.tambah(Q.w(V), F, 'daun_palma', None, Rr)
 def semak(T, p, r=.6, mat='daun_tua', bunga=None):
-    c = T.w([p])[0]; rumpun_daun(T.J, c+[0, 0, r*.45], r, int(1500*r*r)+150, .085, mat, .75)
+    c = T.w([p])[0]; rumpun_daun(T.J, c+[0, 0, r*.45], r, int(3200*r*r)+250, .06, mat, .75)
     if bunga: rs = np.random.RandomState(rnd.randrange(1 << 30)); n = int(150*r*r)+16; d = rs.normal(size=(n, 3)); d[:, 2] = abs(d[:, 2]); d /= np.linalg.norm(d, axis=1)[:, None]; P = c+[0, 0, r*.45]+d*r*np.array([1, 1, .78])*1.04; [daunan(T.J, P+rs.normal(size=(n, 3))*.02, d+rs.normal(size=(n, 3))*.5, .065, bunga) for _ in range(4)]
-def rumput(J, pts, h=.2):
+def rumput(J, pts, h=.2, mat='rumput'):
     """Rumpun rumput pada titik (x,y)."""
     pts = np.asarray(pts); n = len(pts); rs = np.random.RandomState(rnd.randrange(1 << 30)); k = 6; P = np.repeat(pts, k, 0)+rs.normal(size=(n*k, 2))*.07; m = n*k; a = rs.uniform(0, 6.28, m); L = h*rs.uniform(.5, 1.3, m); d = np.stack([np.cos(a), np.sin(a)], 1); w = np.stack([-d[:, 1], d[:, 0]], 1)*.014; b = np.concatenate([P, np.zeros((m, 1))], 1); W = np.concatenate([w, np.zeros((m, 1))], 1); mid = b+np.concatenate([d*L[:, None]*.2, L[:, None]*.6], 1); tip = b+np.concatenate([d*L[:, None]*.65, L[:, None]], 1)
-    V = np.stack([b-W, b+W, mid+W*.8, tip, mid-W*.8], 1).reshape(-1, 3); q = J.n; J.tambah(V, [], 'rumput', None, np.repeat(rs.rand(m), 5)); t = J.bahan('rumput')
+    V = np.stack([b-W, b+W, mid+W*.8, tip, mid-W*.8], 1).reshape(-1, 3); q = J.n; J.tambah(V, [], mat, None, np.repeat(rs.rand(m), 5)); t = J.bahan(mat)
     for i in range(m): J.f.append([q+i*5+j for j in range(5)]); J.m.append(t); J.sm.append(False)
 
 # ---------- Lantai dan tepi jalan ----------
 def kawasan(J, P, mat, z=.0): J.tambah([(x, y, z) for x, y in P], [list(range(len(P)))], mat)
+SUDUT = set()
 def bebendul(T, P, t=.42, h=.16, mat='batu', tutup=True):
     """Tepi jalan daripada bongkah batu panjang mengikut garis P."""
     P = [np.array(p, float) for p in P]; P = P+[P[0]] if tutup else P
@@ -245,7 +246,9 @@ def bebendul(T, P, t=.42, h=.16, mat='batu', tutup=True):
         L = np.linalg.norm(b-a); d = (b-a)/L; q = 0; rz = math.atan2(d[1], d[0])
         while q < L-.05:
             l = min(U(.8, 1.35), L-q); l = L-q if L-q-l < .3 else l; c = a+d*(q+l/2); T.kotak((*c, h/2-.02), (l-.025, t+U(-.02, .02), h+U(-.015, .015)), mat, .035, putar(rz)); q += l
-    for p in P: T.kotak((*p, h/2+.02), (t*1.35, t*1.35, h+.1), 'batu_cerah', .05)
+    for p in P:  # batu sudut; satu sahaja di setiap titik, sebab dua muka bertindih jadi hitam
+        k = (id(T.J), *np.round(T.w([(*p, 0)])[0], 1))
+        if k not in SUDUT: SUDUT.add(k); T.kotak((*p, h/2+.02), (t*1.35, t*1.35, h+.1), 'batu_cerah', .05)
 def taman(T, P, rumput_=14, z=.05):
     """Petak tanah berumput dengan tepi batu. P = poligon cembung."""
     P = np.array(P, float); kawasan(T.J, P, 'tanah', z); bebendul(T, P); a, b = P.min(0), P.max(0); n = int((b-a).prod()*rumput_); Q = np.random.RandomState(rnd.randrange(1 << 30)).uniform(a+.25, b-.25, (n, 2)); k = len(P); ok = np.ones(n, bool); s = np.sign(sum(P[i][0]*P[(i+1) % k][1]-P[(i+1) % k][0]*P[i][1] for i in range(k)))

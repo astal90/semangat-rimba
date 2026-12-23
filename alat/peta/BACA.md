@@ -1,6 +1,6 @@
 # Peta lukisan
 
-Setiap zon ialah satu lukisan. `geo.py` menanda laluan dan halangan, `depan.py` menanda objek yang melindungi watak,
+Setiap zon ialah satu lukisan. Kota Pusaka tidak dibuat di sini: lihat `alat/kota/BACA.md`. `geo.py` menanda laluan dan halangan, `depan.py` menanda objek yang melindungi watak,
 dan `bina.py` menghasilkan `map/map.js` serta petak gambar. Semua kedudukan dalam piksel lukisan asal.
 
 1. Besarkan lukisan 4x (Real-ESRGAN x4plus) dan simpan sebagai `big_<id>.png`.

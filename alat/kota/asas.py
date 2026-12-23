@@ -182,7 +182,7 @@ def daun(nama, a, m_, c_, tembus=.35):
     def f(N, b):
         r = N.attr('r'); c = N.ramp(r, (0, a), (.55, m_), (1, c_)); N.set(b.inputs['Base Color'], c); b.inputs['Roughness'].default_value = .6
         t = N.n('BsdfTranslucent'); N.set(t.inputs[0], c); x = N.n('MixShader'); x.inputs[0].default_value = tembus; o = next(q for q in N.t.nodes if q.type == 'OUTPUT_MATERIAL'); N.set(x.inputs[1], b.outputs[0]); N.set(x.inputs[2], t.outputs[0]); N.set(o.inputs[0], x.outputs[0])
-daun('daun', '#1c3312', '#3d5f1f', '#7d9238'); daun('daun_tua', '#142810', '#2a4a1c', '#567030'); daun('daun_palma', '#26401a', '#4c6e28', '#94a04a'); daun('rumput', '#2c4418', '#4f6b26', '#8a9246', .25); daun('bunga_merah', '#8c1d2c', '#c23a4a', '#e88a8a'); daun('bunga_kuning', '#b77c18', '#dcae3a', '#f0dc88'); daun('bunga_ungu', '#54307a', '#8456ac', '#bd98d6'); daun('bunga_putih', '#b8b096', '#dcd6c0', '#f2eee0')
+daun('daun', '#1d3015', '#405626', '#7c8a48'); daun('daun_tua', '#162612', '#2f4722', '#5c6f3c'); daun('daun_palma', '#2a3f1d', '#50692f', '#929a58'); daun('rumput', '#48622a', '#6d8838', '#a3a858', .4); daun('padi_muda', '#5f8a34', '#86b04a', '#b4cc6c', .45); daun('padi', '#4a7428', '#6f9a3a', '#a4b856', .45); daun('padi_kuning', '#7d7434', '#a89a52', '#c9bb80', .4); daun('bunga_merah', '#8c1d2c', '#c23a4a', '#e88a8a'); daun('bunga_kuning', '#b77c18', '#dcae3a', '#f0dc88'); daun('bunga_ungu', '#54307a', '#8456ac', '#bd98d6'); daun('bunga_putih', '#b8b096', '#dcd6c0', '#f2eee0')
 @bahan('kulit')
 def _(N, b): g = N.attr('g'); a = N.hingar(N.skala(g, (1.5, 9, 9)), 1, 7, .7, .8); N.bump(a, .9, .08); N.siap(N.ramp(a, (.3, '#2b2118'), (.7, '#786650')), .9)
 @bahan('air')
@@ -206,7 +206,7 @@ def _(N, b):
     c = N.mix(N.julat(n, .35, .7, .45, 0), br.outputs[0], '#6a6250'); c = N.mix(N.julat(n0, .5, .72, 0, .4), c, '#7c7150'); N.bump(N.m('ADD', N.m('MULTIPLY', N.m('SUBTRACT', 1, br.outputs[1]), 1.), N.m('MULTIPLY', n, .6)), .7, .05); N.siap(c, .82, .5, .7)
 @bahan('tanah')
 def _(N, b):
-    p = N.dunia(); n = N.hingar(p, 1.2, 9, .7); m2 = N.hingar(p, 12, 6, .7); c = N.ramp(n, (.3, '#3b4a1d'), (.5, '#55632b'), (.68, '#77703c'), (.8, '#7f6a45')); c = N.mix(N.julat(m2, .35, .7, .5, 0), c, '#28310f'); N.bump(m2, .8, .08); N.siap(c, .95, .4)
+    p = N.dunia(); n = N.hingar(p, 1.2, 9, .7); m2 = N.hingar(p, 12, 6, .7); c = N.ramp(n, (.28, '#33421a'), (.46, '#4a5a26'), (.58, '#6a6638'), (.7, '#7a6846'), (.82, '#5a4a30')); c = N.mix(N.julat(m2, .35, .7, .5, 0), c, '#28310f'); N.bump(m2, .8, .08); N.siap(c, .95, .4)
 
 # ---------- Kamera, cahaya dan pemapar ----------
 def kamera(cx, cy, lebar, w, h):
@@ -218,6 +218,6 @@ def suasana(sampel=48):
     L = bpy.data.lights.new('m', 'SUN'); L.energy = 4.6; L.angle = math.radians(1.2); L.color = (1, .9, .74); o = bpy.data.objects.new('m', L); s.collection.objects.link(o)
     from mathutils import Vector
     o.rotation_euler = Vector(MATAHARI).to_track_quat('Z', 'Y').to_euler()  # arah ke matahari
-    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .62, .8, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .62
+    w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (.5, .62, .8, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .85
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .45; s.render.image_settings.file_format = 'PNG'
 MATAHARI = (-10, -11.4, 15.7)  # sama dengan sun.position dalam index.html
