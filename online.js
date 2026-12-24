@@ -3,11 +3,13 @@
 (function () {
   'use strict';
   const CFG = window.RIMBA_ONLINE || {};
-  if (!CFG.url || !CFG.key || !window.supabase) return; // tiada server: main seperti biasa
+  if (!CFG.url || !CFG.key || !window.supabase) { skrinMula(); MUATAN.tutup(); return; } // tiada server: main tanpa akaun
 
   const MAXW = 3, PVPK = 0.5;
   const sb = window.supabase.createClient(CFG.url, CFG.key, {
     auth: { persistSession: true, storageKey: 'rimba-auth' },
+    // Server membaca versi client daripada kepala ini dan boleh menolak versi lama (alat/versi-client.sql).
+    global: { fetch: (u, o = {}) => { const h = new Headers(o.headers); if (String(u).includes('/rest/v1/')) h.set('x-versi-game', 'pusaka/' + VERSI.kini); return fetch(u, { ...o, headers: h }); } },
     realtime: { params: { eventsPerSecond: 10 } }
   });
   const ONL = window.ONL = { sb, w: null, ch: null, zone: null, rem: new Map(), pvp: false, mode: '' };
@@ -17,7 +19,7 @@
   // ---------- Gaya ----------
   const css = document.createElement('style');
   css.textContent = `
-#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d0a1a00 40%,#1f1026cc),url(latar.jpg) center top/cover #2a1a10}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
+#akaun{position:fixed;inset:0;z-index:40;display:flex;overflow:auto;padding:12px;background:linear-gradient(#0d060000 45%,#0d0604cc),url(latar.jpg) center top/cover #1a0e0a}#akaun .kad.tanpaLogo{margin:auto auto 0;background:#2d1a33dd}@media(min-aspect-ratio:3/2) and (max-height:520px){#akaun .kad.tanpaLogo{margin:auto 0 auto auto;width:min(300px,38vw)}}#akaun h1 img{display:block;margin:0 auto 6px;width:150px;height:auto;filter:drop-shadow(0 4px 10px #000a)}
 #akaun[hidden],#namaWatak[hidden]{display:none}
 #cermin{position:fixed;inset:0;z-index:35;background:#0d0a1a33;display:flex;justify-content:center;align-items:flex-start;padding-top:60px}#cermin[hidden]{display:none}
 #cermin .kad{width:min(420px,90vw);background:#2d1a33ee;border-radius:14px;padding:12px 16px;text-align:center;box-shadow:0 10px 30px #0008}#cermin p{margin:0 0 10px;font-size:15px}#cermin button{margin:2px 4px}#cermin .lain{background:none;color:var(--dim);text-decoration:underline}
@@ -31,7 +33,7 @@
 #akaun .tabs{display:flex;gap:6px;margin-bottom:6px}#akaun .tabs button{flex:1;background:var(--panel2);color:var(--ink)}#akaun .tabs button.on{background:var(--gold);color:#2d1a33}
 #akaun .utama{width:100%;margin-top:16px;font-size:18px}
 #akaun .lain{background:none;color:var(--dim);text-decoration:underline;font-weight:500;min-height:36px;padding:4px 6px}
-#akaun .bawah{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin-top:6px}
+#akaun .bahasa{display:block;margin:2px auto 0}#akaun .bawah{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px;margin-top:6px}
 #akaun .ralat.baik{color:#9ff0b0}
 #akaun .ralat{color:#ff9d8a;min-height:1.3em;margin-top:10px;font-size:15px}
 #akaun .watak{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:10px 12px;margin:8px 0;text-align:left}
@@ -78,8 +80,13 @@
   };
   const emelOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 
+  // Bahasa boleh dipilih sebelum log masuk juga.
+  function pilihBahasa() {
+    const b = mk('button', 'lain bahasa', kad, BHS.kod === 'ms' ? 'English' : 'Bahasa Melayu'); b.dataset.asli = 1;
+    b.onclick = () => { BHS.set(BHS.kod === 'ms' ? 'en' : 'ms'); b.textContent = BHS.kod === 'ms' ? 'English' : 'Bahasa Melayu'; };
+  }
   function skrinMasuk(msg, ok) {
-    box.hidden = false; kad.innerHTML = '';
+    $('start').hidden = true; MUATAN.tutup(); box.hidden = false; kad.innerHTML = '';
     kad.classList.add('tanpaLogo');
     if (tab === 'masuk' || tab === 'daftar') {
       const t = mk('div', 'tabs', kad);
@@ -97,7 +104,8 @@
     const bawah = mk('div', 'bawah', kad);
     if (tab === 'masuk') { const l = mk('button', 'lain', bawah, 'Lupa kata laluan?'); l.onclick = () => { emelAkhir = u.value.trim(); tab = 'lupa'; skrinMasuk(); }; }
     if (tab === 'lupa') { const l = mk('button', 'lain', bawah, 'Kembali ke log masuk'); l.onclick = () => { tab = 'masuk'; skrinMasuk(); }; }
-    if (tab !== 'baru') { const off = mk('button', 'lain', bawah, 'Main tanpa akaun'); off.onclick = () => { box.hidden = true; ONL.mode = ''; }; }
+    if (tab !== 'baru') { const off = mk('button', 'lain', bawah, 'Main tanpa akaun'); off.onclick = () => { box.hidden = true; ONL.mode = ''; skrinMula(); }; }
+    pilihBahasa();
     let resend = null;
     const tunjukResend = em => {
       if (resend) return;
@@ -143,26 +151,45 @@
   }
   sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { tab = 'baru'; skrinMasuk('Masukkan kata laluan baru anda.', 1); } });
 
-  const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'perempuan' : 'lelaki') + ', level ' + (d.lv || 1);
+  const kelas = d => (CLS[d.cls] ? CLS[d.cls].n : d.cls) + ', ' + (d.sex === 'p' ? 'Perempuan' : 'Lelaki') + ', tahap ' + (d.lv || 1);
+
+  // ---------- Versi client ----------
+  // Server menolak versi lama dengan kod PT426. Fungsi itu mungkin belum dipasang, jadi ralat lain di sini tidak menghalang.
+  const versiLama = e => !!e && (e.code === 'PT426' || /VERSI_LAMA/.test(e.message || ''));
+  async function versiBoleh() {
+    if (VERSI.baru) return false;
+    try { const { error } = await had(sb.rpc('versi_client_ok'), 8000); return !versiLama(error); } catch (e) { return true; }
+  }
+  function skrinVersi() {
+    $('start').hidden = true; MUATAN.tutup(); box.hidden = false; kad.innerHTML = ''; kad.classList.add('tanpaLogo');
+    mk('h2', '', kad, 'Kemas kini diperlukan');
+    const p = mk('p', '', kad, 'Versi game ini sudah tidak disokong. Kemas kini dahulu untuk teruskan. Watak anda selamat.');
+    const b = mk('button', 'utama', kad, 'Kemas kini sekarang');
+    b.onclick = async () => { b.disabled = true; if (!await mulaKemas()) { p.textContent = 'Tutup dan buka semula game untuk memuat turun versi baharu.'; b.disabled = false; } };
+  }
+  // Janji dengan had masa, supaya sambungan yang tergantung tidak mengunci skrin.
+  const had = (j, ms) => Promise.race([j, new Promise((_, no) => setTimeout(() => no(new Error('network')), ms))]);
 
   async function skrinWatak(msg) {
-    box.hidden = false; kad.innerHTML = '';
-    kad.classList.add('tanpaLogo');
     const s = (await sb.auth.getSession()).data.session;
     if (!s) return skrinMasuk();
+    if (!await versiBoleh()) return skrinVersi();
+    $('start').hidden = true; box.hidden = false; kad.innerHTML = '';
+    kad.classList.add('tanpaLogo');
     ONL.user = s.user;
     const akaun = s.user.email || '';
     mk('h2', '', kad, 'Pilih watak');
     const er = mk('div', 'ralat');
     const senarai = mk('div', '', kad, 'Memuatkan...');
-    const { data, error } = await sb.from('watak').select('id,nama,data,dikemas').order('dikemas', { ascending: false });
-    senarai.textContent = '';
-    if (error) { er.textContent = 'Tak dapat baca watak: ' + error.message; kad.append(er); }
+    const { data, error } = await had(sb.from('watak').select('id,nama,data,dikemas').order('dikemas', { ascending: false }), 15000).catch(e => ({ error: e }));
+    if (versiLama(error)) return skrinVersi();
+    MUATAN.tutup(); senarai.textContent = '';
+    if (error) { er.textContent = 'Tak dapat baca watak. Semak internet anda.'; console.warn(error); const c = mk('button', 'utama', kad, 'Cuba Semula'); c.onclick = () => skrinWatak(); }
     const rows = data || [];
     for (const w of rows) {
       const loc = bacaLokal(w.id); if (loc && (loc._t || 0) > (w.data._t || 0)) w.data = loc;
       const r = mk('div', 'watak', senarai), info = mk('div', '', r);
-      mk('b', '', info, w.nama); mk('small', '', info, kelas(w.data));
+      r.dataset.id = w.id; mk('b', '', info, w.nama); mk('small', '', info, kelas(w.data));
       const pd = mk('button', 'padam', r, 'Padam');
       pd.onclick = async () => {
         if (pd.dataset.pasti !== '1') { pd.dataset.pasti = '1'; pd.textContent = 'Pasti?'; return; }
@@ -175,23 +202,23 @@
       const m = mk('button', '', r, 'Main'); m.onclick = () => mainWatak(w);
     }
     if (!error && !rows.length) mk('p', '', senarai, 'Belum ada watak. Cipta yang pertama!');
-    if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Cipta watak baru'); c.onclick = skrinCipta; }
+    if (rows.length < MAXW && !error) { const c = mk('button', 'utama', kad, '+ Cipta watak baharu'); c.onclick = skrinCipta; }
     er.textContent = msg || er.textContent; kad.append(er);
     const lk = mk('button', 'lain', kad, 'Log keluar (' + akaun + ')');
     lk.onclick = async () => { await sb.auth.signOut(); skrinMasuk(); };
+    pilihBahasa();
   }
 
   // Cipta watak: guna skrin pilih kelas asal, tambah kotak nama.
-  let namaBox = null, namaIn = null, namaEr = null;
+  let namaBox = null, namaIn = null, namaEr = null, sibuk = false;
   function skrinCipta() {
-    box.hidden = true; ONL.mode = 'cipta'; old = null; sure = null;
-    $('cont').hidden = true;
+    box.hidden = true; ONL.mode = 'cipta'; old = null; sure = null; skrinMula(1);
     if (!namaBox) {
       namaBox = mk('div'); namaBox.id = 'namaWatak';
       mk('label', '', namaBox, 'Nama watak');
       const b = mk('div', 'baris', namaBox);
       namaIn = mk('input', '', b); namaIn.maxLength = 14; namaIn.placeholder = '3 hingga 14 aksara';
-      const bk = mk('button', '', b, 'Kembali'); bk.onclick = () => { ONL.mode = ''; skrinWatak(); };
+      const bk = mk('button', '', b, 'Kembali'); bk.onclick = () => { if (sibuk) return; ONL.mode = ''; skrinWatak(); };
       namaEr = mk('div', 'ralat', namaBox, 'Pilih jantina, tulis nama, kemudian tekan kelas.');
       $('sexes').before(namaBox);
     }
@@ -201,10 +228,13 @@
   async function cipta(s) {
     const nama = namaIn.value.trim().replace(/\s+/g, ' ');
     if (!/^[A-Za-z0-9_ ]{3,14}$/.test(nama)) { namaEr.textContent = 'Nama 3 hingga 14 aksara: huruf, nombor, ruang atau _.'; namaIn.focus(); return; }
+    if (sibuk) return; sibuk = true; // satu tekanan = satu watak
     namaEr.textContent = 'Mencipta watak...';
     const data = { ...s, _t: Date.now() };
     const { data: row, error } = await sb.from('watak').insert({ nama, data }).select('id,nama,data').single();
+    sibuk = false;
     if (error) {
+      if (versiLama(error)) return skrinVersi();
       namaEr.textContent = error.code === '23505' ? 'Nama "' + nama + '" sudah digunakan pemain lain.' :
         /row-level|policy/i.test(error.message) ? 'Had ' + MAXW + ' watak untuk satu akaun.' : 'Gagal: ' + error.message;
       return;
@@ -215,17 +245,50 @@
 
   function bacaLokal(id) { try { return JSON.parse(localStorage.getItem('rimba-w-' + id)); } catch (e) { return null; } }
 
+  // Main: hanya skrin memuatkan, kemudian terus ke dunia. Watak dibaca semula dari server mengikut ID yang dipilih.
+  // Skrin jantina dan kelas tidak pernah dibuka di sini, dan begin() ditutup (ONL.memuat) supaya tiada watak baharu boleh menimpa watak ini.
   async function mainWatak(w) {
-    box.hidden = true; ONL.w = { id: w.id, nama: w.nama }; ONL.mode = '';
+    if (ONL.memuat || playing) return;
+    ONL.memuat = true; ONL.mode = '';
+    MUATAN.mula('Menyambung ke Server'); $('start').hidden = true; box.hidden = true;
     if (namaBox) namaBox.hidden = true;
-    // Kalau watak ini sedang dibuka di peranti lain, peranti itu menyerahkan keadaan terkininya dan menjadi cermin.
-    await sertaiWatak(w.id);
-    const d = await mohon();
+    let d = null;
+    try {
+      if (!await versiBoleh()) { ONL.memuat = false; return skrinVersi(); }
+      MUATAN.maju(.06);
+      const { data: row, error } = await had(sb.from('watak').select('id,nama,data').eq('id', w.id).maybeSingle(), 15000);
+      if (versiLama(error)) { ONL.memuat = false; return skrinVersi(); }
+      if (error) throw error;
+      if (!row || row.id !== w.id) throw new Error('tiada');
+      const loc = bacaLokal(row.id); d = loc && (loc._t || 0) > (row.data._t || 0) ? loc : row.data;
+      if (!d || !CLS[d.cls]) throw new Error('rosak');
+      MUATAN.maju(.14);
+      // Kalau watak ini sedang dibuka di peranti lain, peranti itu menyerahkan keadaan terkininya dan menjadi cermin.
+      ONL.w = { id: row.id, nama: row.nama };
+      await sertaiWatak(row.id); MUATAN.maju(.22);
+      d = await mohon() || d; MUATAN.maju(.3);
+    } catch (e) {
+      console.warn(e); ONL.memuat = false; ONL.w = null;
+      if (wch) { sb.removeChannel(wch); wch = null; wchOk = false; }
+      return skrinWatak(e.message === 'rosak' || e.message === 'tiada' ? 'Data watak ini tak dapat dibaca. Tiada apa-apa diubah.' : 'Tak dapat menyambung ke server. Cuba lagi.');
+    }
     ONL.aktif = true;
-    _begin(d || w.data);
+    try { await masukDunia(d); } catch (e) {
+      console.error(e); playing = false; jeda = false; ONL.memuat = false; ONL.w = null; // jangan simpan keadaan separuh siap
+      return skrinWatak('Data watak ini tak dapat dibaca. Tiada apa-apa diubah.');
+    }
+    ONL.memuat = false;
     simpanAwan(true);
     panelOnline(); sertaiDunia();
-    toast('Selamat datang, ' + w.nama + '!');
+    toast('Selamat datang, ' + ONL.w.nama + '!');
+  }
+
+  // Bina watak dan peta di belakang skrin memuatkan. Dunia dijeda sehingga semua gambar siap.
+  async function masukDunia(d) {
+    MUATAN.teks('Memuatkan Watak'); await new Promise(r => setTimeout(r, 30)); // beri skrin peluang melukis status
+    jeda = true; _begin(d); hud(); MUATAN.maju(.4); MUATAN.teks('Memuatkan Peta');
+    await petaSedia(q => MUATAN.maju(.4 + q * .6), () => MUATAN.gagal('Sambungan perlahan. Peta masih dimuatkan.', 'Cuba Semula', () => { save(); location.reload(); }));
+    jeda = false; MUATAN.tutup();
   }
 
   // ---------- Satu watak, banyak peranti ----------
@@ -307,7 +370,9 @@
   const _begin = begin;
   begin = function (s) {
     if (ONL.mode === 'cipta') return void cipta(s);
-    return _begin(s);
+    if (ONL.memuat || ONL.w || playing) return; // watak akaun hanya dibuka oleh mainWatak
+    ONL.memuat = true; MUATAN.mula('Memuatkan Watak');
+    masukDunia(s).finally(() => { ONL.memuat = false; });
   };
 
   const _save = save;
@@ -325,7 +390,7 @@
     if (!force && now() - lastCloud < 20) return;
     const s = ONL.data || snap(); if (!s) return;
     cloudBusy = true; lastCloud = now();
-    try { await sb.from('watak').update({ data: s, dikemas: new Date().toISOString() }).eq('id', ONL.w.id); } catch (e) {}
+    try { const { error } = await sb.from('watak').update({ data: s, dikemas: new Date().toISOString() }).eq('id', ONL.w.id); if (versiLama(error)) { jeda = true; skrinVersi(); } } catch (e) {}
     cloudBusy = false;
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && ONL.w) { save(); simpanAwan(true); } });
@@ -756,5 +821,6 @@
   // ---------- Mula ----------
   addEventListener('beforeunload', () => { if (ONL.w) save(); });
   const pulih = /type=recovery/.test(location.hash + location.search);
-  sb.auth.getSession().then(r => pulih ? (tab = 'baru', skrinMasuk('Masukkan kata laluan baru anda.', 1)) : r.data.session ? skrinWatak() : skrinMasuk()).catch(() => skrinMasuk('Tiada sambungan ke server. Anda boleh main tanpa akaun.'));
+  MUATAN.teks('Menyambung ke Server');
+  VERSI.sedia.then(() => VERSI.baru && !pulih ? skrinVersi() : sb.auth.getSession().then(r => pulih ? (tab = 'baru', skrinMasuk('Masukkan kata laluan baru anda.', 1)) : r.data.session ? skrinWatak() : skrinMasuk())).catch(() => skrinMasuk('Tiada sambungan ke server. Semak internet anda dan cuba lagi.'));
 })();
